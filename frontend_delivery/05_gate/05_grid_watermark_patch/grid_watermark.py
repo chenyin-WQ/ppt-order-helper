@@ -1,7 +1,14 @@
-"""05_grid_watermark_patch: Build contact-sheet grid previews with optional diagonal watermark."""
+"""05_grid_watermark_patch: Build contact-sheet grid previews and reversible PPTX/PNG watermarks."""
 import math
 import pathlib
 from PIL import Image, ImageDraw, ImageFont, ImageStat
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN
+from pptx.oxml.ns import qn
+from pptx.util import Inches, Pt
+
+WATERMARK_SHAPE_NAME = "__PPT_ORDER_WATERMARK__"
 
 
 def _find_font(size_px: int) -> ImageFont.FreeTypeFont:
@@ -89,6 +96,105 @@ def make_grid_sheet(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(str(out_path), "PNG")
     return out_path
+
+
+def _is_slide_bg_dark(slide) -> bool:
+    """Return True if a PPTX slide has a dark solid background fill."""
+    try:
+        if slide.background.fill.type == 1 and slide.background.fill.fore_color.rgb:
+            rgb = slide.background.fill.fore_color.rgb
+            luma = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+            return luma < 140.0
+    except Exception:
+        pass
+    return False
+
+
+def _iter_watermark_elements(shapes):
+    """Yield XML elements for shapes tagged with WATERMARK_SHAPE_NAME (including inside groups)."""
+    for sh in shapes:
+        if getattr(sh, "name", "") == WATERMARK_SHAPE_NAME:
+            yield sh._element
+        elif hasattr(sh, "shapes"):
+            yield from _iter_watermark_elements(sh.shapes)
+
+
+def count_pptx_watermarks(pptx_path: pathlib.Path) -> int:
+    """Count tagged watermark shapes across all slides in a PPTX."""
+    prs = Presentation(str(pptx_path))
+    return sum(1 for slide in prs.slides for _ in _iter_watermark_elements(slide.shapes))
+
+
+def add_pptx_watermark(
+    in_pptx: pathlib.Path,
+    out_pptx: pathlib.Path,
+    text: str = "样稿预览 · 仅供核对",
+    alpha_pct: int = 24,
+) -> pathlib.Path:
+    """Add a tagged diagonal semi-transparent watermark shape to every slide (idempotent)."""
+    prs = Presentation(str(in_pptx))
+    sw_in = prs.slide_width / 914400.0
+    sh_in = prs.slide_height / 914400.0
+    box_w = sw_in * 0.72
+    box_h = 1.1
+    left_in = (sw_in - box_w) / 2.0
+    top_in = (sh_in - box_h) / 2.0
+    alpha_val = str(max(5, min(90, alpha_pct)) * 1000)
+
+    for slide in prs.slides:
+        # Remove any pre-existing watermark tags first so repeated calls stay clean
+        for el in list(_iter_watermark_elements(slide.shapes)):
+            parent = el.getparent()
+            if parent is not None:
+                parent.remove(el)
+
+        tb = slide.shapes.add_textbox(Inches(left_in), Inches(top_in), Inches(box_w), Inches(box_h))
+        tb.name = WATERMARK_SHAPE_NAME
+        tb.rotation = -24.0
+        tf = tb.text_frame
+        tf.word_wrap = False
+        p = tf.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER
+        run = p.add_run()
+        run.text = f"{text}    {text}"
+        run.font.name = "微软雅黑"
+        run.font.size = Pt(28)
+        run.font.bold = True
+        run.font.color.rgb = RGBColor(255, 255, 255) if _is_slide_bg_dark(slide) else RGBColor(100, 116, 139)
+
+        # Apply OOXML alpha transparency on the run's srgbClr element
+        rPr = run._r.get_or_add_rPr()
+        solid_fill = rPr.find(qn("a:solidFill"))
+        if solid_fill is not None:
+            srgb = solid_fill.find(qn("a:srgbClr"))
+            if srgb is not None:
+                alpha_el = srgb.makeelement(qn("a:alpha"), {"val": alpha_val})
+                srgb.append(alpha_el)
+
+    out_pptx.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(str(out_pptx))
+    return out_pptx
+
+
+def remove_pptx_watermark(in_pptx: pathlib.Path, out_pptx: pathlib.Path) -> dict:
+    """Deterministically remove all tagged watermark shapes from a PPTX deck."""
+    prs = Presentation(str(in_pptx))
+    removed = 0
+    for slide in prs.slides:
+        for el in list(_iter_watermark_elements(slide.shapes)):
+            parent = el.getparent()
+            if parent is not None:
+                parent.remove(el)
+                removed += 1
+
+    out_pptx.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(str(out_pptx))
+    remaining = count_pptx_watermarks(out_pptx)
+    return {
+        "removed_count": removed,
+        "remaining_count": remaining,
+        "out_pptx": str(out_pptx),
+    }
 
 
 if __name__ == "__main__":

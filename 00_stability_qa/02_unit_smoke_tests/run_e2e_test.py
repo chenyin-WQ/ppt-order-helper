@@ -9,11 +9,15 @@ sys.path.insert(0, str(ROOT / "frontend_delivery" / "00_intake"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "sample_preview"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "batch_expand"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "02_render_to_png"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "05_grid_watermark_patch"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "01_code_checks"))
 
 from normalize_intake import normalize_file
 from render_sample import render_sample_slide
 from render_deck import render_full_deck
-from export_png import export_pptx_to_pngs
+from export_png import export_with_grid_watermark
+from grid_watermark import add_pptx_watermark, remove_pptx_watermark, count_pptx_watermarks
+from gate_check import check_pptx_deck
 
 
 def _create_sample_docx(docx_path: pathlib.Path, paragraphs: list[str]):
@@ -109,9 +113,28 @@ def run_e2e():
     gate_res = render_full_deck(pathlib.Path(sample_res["tokens"]), outline, full_pptx)
     assert gate_res["status"] == "PASS", f"Gate failed: {gate_res}"
 
-    pngs = export_pptx_to_pngs(full_pptx, work_dir / "full_preview")
+    bundle = export_with_grid_watermark(full_pptx, work_dir)
+    pngs = bundle["pngs"]
     assert len(pngs) == 8, f"Expected 8 PNGs, got {len(pngs)}"
-    print("E2E_TEST_PASS:", json.dumps({"intake_chars": len(md_text), "gate": gate_res["status"], "png_count": len(pngs)}, ensure_ascii=False))
+    assert bundle["grid_preview"].exists(), "grid_preview.png missing"
+
+    # Step 4: Reversible PPTX watermark add + deterministic remove
+    wm_pptx = work_dir / "full_deck_watermarked.pptx"
+    clean_pptx = work_dir / "full_deck_unwatermarked.pptx"
+    add_pptx_watermark(full_pptx, wm_pptx)
+    assert count_pptx_watermarks(wm_pptx) == 8, "Expected 8 watermark shapes in preview PPTX"
+    rm_res = remove_pptx_watermark(wm_pptx, clean_pptx)
+    assert rm_res["removed_count"] == 8 and rm_res["remaining_count"] == 0, f"Watermark removal failed: {rm_res}"
+    clean_gate = check_pptx_deck(clean_pptx, "02_competition_pitch", expected_slides=8)
+    assert clean_gate["status"] == "PASS", f"Clean deck gate failed: {clean_gate}"
+
+    print("E2E_TEST_PASS:", json.dumps({
+        "intake_chars": len(md_text),
+        "gate": gate_res["status"],
+        "png_count": len(pngs),
+        "grid_preview": bundle["grid_preview"].name,
+        "wm_removed": rm_res["removed_count"],
+    }, ensure_ascii=False))
 
 
 if __name__ == "__main__":

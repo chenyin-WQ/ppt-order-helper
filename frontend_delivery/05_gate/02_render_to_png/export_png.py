@@ -9,7 +9,9 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "03_extractors"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "05_grid_watermark_patch"))
 from shape_utils import iter_leaf_shapes
+from grid_watermark import make_grid_sheet
 
 
 def _find_font(size_px: int) -> ImageFont.FreeTypeFont:
@@ -150,6 +152,19 @@ def export_pptx_to_pngs(pptx_path: pathlib.Path, out_dir: pathlib.Path) -> list[
         _pillow_render_slide(slide, prs.slide_width, prs.slide_height, p)
         pngs.append(p)
     return pngs
+
+
+def export_with_grid_watermark(
+    pptx_path: pathlib.Path,
+    out_dir: pathlib.Path,
+    watermark_text: str | None = "样稿预览 · 仅供核对",
+) -> dict:
+    """Export clean slide PNGs into out_dir/full_preview and a watermarked contact sheet at out_dir/grid_preview.png."""
+    png_dir = out_dir / "full_preview"
+    pngs = export_pptx_to_pngs(pptx_path, png_dir)
+    grid_name = "grid_preview.png" if watermark_text else "grid_preview_clean.png"
+    grid_path = make_grid_sheet(pngs, out_dir / grid_name, watermark_text=watermark_text)
+    return {"pngs": pngs, "grid_preview": grid_path}
 
 
 if __name__ == "__main__":

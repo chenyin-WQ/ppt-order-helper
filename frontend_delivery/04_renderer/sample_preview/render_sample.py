@@ -20,20 +20,37 @@ def _hex_to_rgb(hex_str: str) -> RGBColor:
     return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
+def _is_dark_hex(hex_str: str) -> bool:
+    h = hex_str.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 140.0
+
+
 def build_theme_tokens(ppt_type: str) -> dict:
     mpath = ROOT / "frontend_delivery" / "02_profiles" / ppt_type / "metrics.json"
     metrics = json.loads(mpath.read_text(encoding="utf-8"))
     pal = metrics["palette_60_30_10"]
     typo = metrics["typography"]
+    bg_hex = pal["background_60"]
+    dark_bg = _is_dark_hex(bg_hex)
+    if dark_bg:
+        card_bg = "#1E293B"
+        text_dark = "#F8FAFC"
+        text_muted = "#94A3B8"
+    else:
+        card_bg = "#FFFFFF" if bg_hex.upper() != "#FFFFFF" else "#F8FAFC"
+        text_dark = "#1E293B"
+        text_muted = "#64748B"
+
     return {
         "ppt_type": ppt_type,
         "colors": {
-            "bg": pal["background_60"],
+            "bg": bg_hex,
             "primary": pal["primary_30"],
             "accent": pal["accent_10"],
-            "text_dark": "#1E293B",
-            "text_muted": "#64748B",
-            "card_bg": "#F8FAFC" if pal["background_60"].upper() == "#FFFFFF" else "#1E293B",
+            "text_dark": text_dark,
+            "text_muted": text_muted,
+            "card_bg": card_bg,
         },
         "typography": {
             "font_name": typo["recommended_fonts"][0],

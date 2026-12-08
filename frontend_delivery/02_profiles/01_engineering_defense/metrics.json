@@ -1,6 +1,17 @@
 {
   "profile_id": "01_engineering_defense",
   "display_name": "工科答辩 / 科研汇报",
+  "calibrated_from": "Engineering defense rubric + 12-col structured evidence layout",
+  "substyles": {
+    "hardware_experiment": {
+      "label": "结构/台架/仿真实验流",
+      "preferred_layouts": ["2col_compare", "data_evidence", "visual_split"]
+    },
+    "algorithm_architecture": {
+      "label": "架构图/消融实验对比流",
+      "preferred_layouts": ["3cards", "4grid_matrix", "data_evidence"]
+    }
+  },
   "palette_60_30_10": {
     "background_60": "#F5F7FA",
     "primary_30": "#0F2744",
@@ -18,12 +29,14 @@
   },
   "text_limits": {
     "max_bullets_per_slide": 4,
-    "max_chars_per_bullet": 20,
+    "max_chars_per_bullet": 22,
+    "empirical_target_chars_per_slide": 140,
     "require_assertion_title": true
   },
   "layout_and_whitespace": {
     "grid_system": "12-col",
     "min_whitespace_ratio": 0.3,
+    "min_fg_whitespace_ratio": 0.25,
     "alignment_tolerance_px": 2
   },
   "image_quantification": {

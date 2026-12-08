@@ -1,10 +1,21 @@
 {
   "profile_id": "04_workplace_report",
   "display_name": "职场述职 / 项目复盘",
+  "calibrated_from": "Workplace KPI review + retrospective matrix calibration",
+  "substyles": {
+    "kpi_review": {
+      "label": "KPI 指标达成与归因流",
+      "preferred_layouts": ["data_evidence", "3cards", "2col_compare"]
+    },
+    "project_retrospective": {
+      "label": "项目复盘与下阶段规划流",
+      "preferred_layouts": ["4grid_matrix", "2col_compare", "visual_split"]
+    }
+  },
   "palette_60_30_10": {
     "background_60": "#FFFFFF",
     "primary_30": "#1D4ED8",
-    "accent_10": "#EF4444"
+    "accent_10": "#0D9488"
   },
   "typography": {
     "max_fonts": 2,
@@ -19,11 +30,13 @@
   "text_limits": {
     "max_bullets_per_slide": 4,
     "max_chars_per_bullet": 18,
+    "empirical_target_chars_per_slide": 135,
     "require_assertion_title": true
   },
   "layout_and_whitespace": {
     "grid_system": "cards-and-tables",
     "min_whitespace_ratio": 0.3,
+    "min_fg_whitespace_ratio": 0.25,
     "alignment_tolerance_px": 2
   },
   "image_quantification": {

@@ -1,29 +1,42 @@
 {
   "profile_id": "03_business_bp",
   "display_name": "商业计划书 / 客户方案汇报",
+  "calibrated_from": "Executive BP rubric + high-contrast 60-30-10 investor deck calibration",
+  "substyles": {
+    "investor_pitch": {
+      "label": "融资路演 / 商业闭环流",
+      "preferred_layouts": ["3cards", "data_evidence", "4grid_matrix"]
+    },
+    "enterprise_solution": {
+      "label": "B端客户方案 / ROI测算流",
+      "preferred_layouts": ["2col_compare", "data_evidence", "3cards"]
+    }
+  },
   "palette_60_30_10": {
-    "background_60": "#0F172A",
-    "primary_30": "#1E293B",
-    "accent_10": "#38BDF8"
+    "background_60": "#F8FAFC",
+    "primary_30": "#0F172A",
+    "accent_10": "#0284C7"
   },
   "typography": {
     "max_fonts": 2,
     "recommended_fonts": [
-      "思源黑体",
-      "微软雅黑"
+      "微软雅黑",
+      "思源黑体"
     ],
-    "title_pt_min": 28,
+    "title_pt_min": 26,
     "body_pt_min": 14,
-    "hierarchy_ratio_min": 2.0
+    "hierarchy_ratio_min": 1.85
   },
   "text_limits": {
     "max_bullets_per_slide": 3,
-    "max_chars_per_bullet": 16,
+    "max_chars_per_bullet": 18,
+    "empirical_target_chars_per_slide": 125,
     "require_assertion_title": true
   },
   "layout_and_whitespace": {
     "grid_system": "12-col",
     "min_whitespace_ratio": 0.35,
+    "min_fg_whitespace_ratio": 0.28,
     "alignment_tolerance_px": 2
   },
   "image_quantification": {
