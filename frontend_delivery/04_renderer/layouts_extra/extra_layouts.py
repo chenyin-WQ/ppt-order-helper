@@ -1,11 +1,12 @@
 """layouts_extra: Render section, 2col_compare, 4grid_matrix, and data_evidence slides."""
 import pathlib
 import sys
+from PIL import Image
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.util import Inches
+from pptx.util import Inches, Pt
 
 BASE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE.parent / "text_autofit"))
@@ -146,7 +147,62 @@ def render_data_evidence(slide, spec: dict, tokens: dict):
         cdata.categories = chart_spec["categories"]
         for s_name, s_vals in chart_spec["series"]:
             cdata.add_series(s_name, s_vals)
-        slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(6.85), Inches(1.70), Inches(5.73), Inches(4.5), cdata)
+        x, width = (6.85, 5.73) if table_data else (0.75, 11.83)
+        chart = slide.shapes.add_chart(
+            XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(x), Inches(1.70), Inches(width), Inches(4.5), cdata,
+        ).chart
+        if chart_spec.get("unit"):
+            chart.value_axis.major_gridlines.format.line.color.rgb = RGBColor(214, 223, 232)
+            chart.value_axis.has_title = True
+            chart.value_axis.axis_title.text_frame.text = chart_spec["unit"]
+            chart.has_legend = True
+            chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+            chart.legend.include_in_layout = False
+            chart.plots[0].has_data_labels = True
+            labels = chart.plots[0].data_labels
+            labels.position = XL_LABEL_POSITION.OUTSIDE_END
+            labels.number_format = "General"
+            labels.font.size = Pt(13)
+            for series, color in zip(chart.series, (c_pri, c_acc)):
+                series.format.fill.solid()
+                series.format.fill.fore_color.rgb = color
+        if spec.get("caption"):
+            _add_evidence_caption(slide, spec["caption"], c_txt, font_name)
+
+
+def _add_evidence_caption(slide, caption: str, color, font_name: str):
+    box = slide.shapes.add_textbox(Inches(0.75), Inches(6.48), Inches(11.83), Inches(0.58))
+    fit_text_to_box(box.text_frame, caption, 11.83, 0.58, font_name, 15, min_pt=13, color_rgb=color)
+
+
+def render_image_evidence(slide, spec: dict, tokens: dict):
+    """Pair a customer-supplied image with the conditions needed to interpret it."""
+    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
+    typography = tokens["typography"]
+    font_name = typography["font_name"]
+    _add_header(slide, spec["title"], c_pri, c_acc, font_name, typography["title_pt"])
+
+    image_path = pathlib.Path(spec["image_path"])
+    with Image.open(image_path) as image:
+        pixel_w, pixel_h = image.size
+    image_w, image_h = 7.35, 4.45
+    scale = min(image_w / pixel_w, image_h / pixel_h)
+    width, height = pixel_w * scale, pixel_h * scale
+    picture = slide.shapes.add_picture(
+        str(image_path), Inches(0.75 + (image_w - width) / 2), Inches(1.70 + (image_h - height) / 2),
+        width=Inches(width), height=Inches(height),
+    )
+    if spec.get("image_alt"):
+        picture._element.nvPicPr.cNvPr.set("descr", spec["image_alt"])
+
+    text = "\n\n".join(spec["points"])
+    box = slide.shapes.add_textbox(Inches(8.45), Inches(1.72), Inches(4.13), Inches(4.42))
+    fit_text_to_box(box.text_frame, text, 4.13, 4.42, font_name, max(18, typography["body_pt"]),
+                    min_pt=16, color_rgb=c_txt)
+    if spec.get("caption"):
+        _add_evidence_caption(slide, spec["caption"], c_txt, font_name)
 
 
 def render_kpi_hero(slide, spec: dict, tokens: dict):
@@ -159,8 +215,10 @@ def render_kpi_hero(slide, spec: dict, tokens: dict):
 
     _add_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
 
-    kpis = spec.get("kpis", [])[:3]
-    n = max(1, len(kpis))
+    kpis = spec.get("kpis", [])
+    if not 1 <= len(kpis) <= 3:
+        raise ValueError("kpi_hero requires 1–3 metrics per slide. Split additional metrics into another slide.")
+    n = len(kpis)
     gap = 0.30
     total_w = 11.83
     cw = (total_w - gap * (n - 1)) / n
@@ -179,7 +237,7 @@ def render_kpi_hero(slide, spec: dict, tokens: dict):
 
         vbox = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(2.15), Inches(cw - 0.5), Inches(1.2))
         fit_text_to_box(vbox.text_frame, str(k.get("value", "")), cw - 0.5, 1.2, font_name, 40, min_pt=24, bold=True,
-                        color_rgb=c_acc if idx == 0 else c_pri)
+                        color_rgb=c_pri)
 
         lbox = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(3.40), Inches(cw - 0.5), Inches(0.65))
         fit_text_to_box(lbox.text_frame, str(k.get("label", "")), cw - 0.5, 0.65, font_name, 17, min_pt=13, bold=True,

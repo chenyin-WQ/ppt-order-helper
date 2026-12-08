@@ -7,13 +7,16 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches
 
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "text_autofit"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "layouts_extra"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "01_code_checks"))
 
 from autofit import fit_text_to_box
-from extra_layouts import render_section, render_2col_compare, render_4grid_matrix, render_data_evidence, render_kpi_hero
+from extra_layouts import (
+    render_section, render_2col_compare, render_4grid_matrix,
+    render_data_evidence, render_kpi_hero, render_image_evidence,
+)
 from gate_check import check_pptx_deck
 
 
@@ -22,7 +25,10 @@ def _hex_to_rgb(hex_str: str) -> RGBColor:
     return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
-def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_pptx: pathlib.Path) -> dict:
+def render_full_deck(
+    tokens_path: pathlib.Path, outline_slides: list[dict], out_pptx: pathlib.Path, *,
+    final_delivery: bool = False,
+) -> dict:
     tokens = json.loads(tokens_path.read_text(encoding="utf-8"))
     prs = Presentation()
     prs.slide_width = Inches(tokens["layout"]["slide_w_in"])
@@ -36,6 +42,9 @@ def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_
     font_name = tokens["typography"]["font_name"]
 
     for idx, spec in enumerate(outline_slides, start=1):
+        chart_spec = spec.get("chart")
+        if final_delivery and chart_spec and (not chart_spec.get("unit") or not spec.get("caption")):
+            raise ValueError(f"Slide {idx}: provide a chart unit and a source or baseline caption.")
         slide = prs.slides.add_slide(prs.slide_layouts[6])
         bg_fill = slide.background.fill
         bg_fill.solid()
@@ -51,6 +60,8 @@ def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_
                                 color_rgb=c_acc)
         elif spec.get("role") == "section":
             render_section(slide, spec, tokens)
+        elif spec.get("layout") == "image_evidence":
+            render_image_evidence(slide, spec, tokens)
         elif spec.get("layout") == "2col_compare" or spec.get("columns"):
             render_2col_compare(slide, spec, tokens)
         elif spec.get("layout") == "4grid_matrix" or spec.get("items"):
@@ -111,4 +122,6 @@ def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_
 
     out_pptx.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_pptx))
-    return check_pptx_deck(out_pptx, tokens["ppt_type"], expected_slides=len(outline_slides))
+    return check_pptx_deck(
+        out_pptx, tokens["ppt_type"], expected_slides=len(outline_slides), final_delivery=final_delivery,
+    )

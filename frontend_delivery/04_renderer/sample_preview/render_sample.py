@@ -2,22 +2,12 @@
 import json
 import pathlib
 import sys
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.util import Inches
-
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
-sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "text_autofit"))
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "batch_expand"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "02_render_to_png"))
 
-from autofit import fit_text_to_box
+from render_deck import render_full_deck
 from export_png import export_pptx_to_pngs
-
-
-def _hex_to_rgb(hex_str: str) -> RGBColor:
-    h = hex_str.lstrip("#")
-    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
 def _is_dark_hex(hex_str: str) -> bool:
@@ -73,62 +63,10 @@ def render_sample_slide(ppt_type: str, sample_spec: dict, out_dir: pathlib.Path,
     tokens_path = out_dir / "theme_tokens.json"
     tokens_path.write_text(json.dumps(tokens, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    prs = Presentation()
-    prs.slide_width = Inches(tokens["layout"]["slide_w_in"])
-    prs.slide_height = Inches(tokens["layout"]["slide_h_in"])
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-
-    c_bg = _hex_to_rgb(tokens["colors"]["bg"])
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
-    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
-    font_name = tokens["typography"]["font_name"]
-
-    # Background fill
-    bg_fill = slide.background.fill
-    bg_fill.solid()
-    bg_fill.fore_color.rgb = c_bg
-
-    # Top accent bar + header assertion title
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(0.45), Inches(0.12), Inches(0.65))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = c_acc
-    bar.line.fill.background()
-
-    title_box = slide.shapes.add_textbox(Inches(1.0), Inches(0.42), Inches(11.5), Inches(0.8))
-    fit_text_to_box(title_box.text_frame, sample_spec["title"], 11.5, 0.8, font_name,
-                    tokens["typography"]["title_pt"], min_pt=20, bold=True, color_rgb=c_pri)
-
-    # Render 3-card sample layout
-    cards = sample_spec.get("cards", [])[:3]
-    card_w, card_h, gap = 3.75, 4.75, 0.29
-    start_x, start_y = 0.75, 1.65
-    for idx, card in enumerate(cards):
-        cx = start_x + idx * (card_w + gap)
-        shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cx), Inches(start_y), Inches(card_w), Inches(card_h))
-        shp.fill.solid()
-        shp.fill.fore_color.rgb = c_card
-        shp.line.color.rgb = c_pri
-
-        # Card top badge
-        badge = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx + 0.25), Inches(start_y + 0.25), Inches(0.85), Inches(0.32))
-        badge.fill.solid()
-        badge.fill.fore_color.rgb = c_acc if idx == 0 else c_pri
-        badge.line.fill.background()
-        fit_text_to_box(badge.text_frame, f"0{idx + 1}", 0.85, 0.32, font_name, 13, min_pt=11, bold=True,
-                        color_rgb=RGBColor(255, 255, 255))
-
-        ct_box = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(start_y + 0.75), Inches(card_w - 0.5), Inches(0.7))
-        fit_text_to_box(ct_box.text_frame, card["heading"], card_w - 0.5, 0.7, font_name, 18, min_pt=14, bold=True, color_rgb=c_pri)
-
-        cb_box = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(start_y + 1.55), Inches(card_w - 0.5), Inches(2.9))
-        body_text = "\n".join(f"• {pt}" for pt in card["points"])
-        fit_text_to_box(cb_box.text_frame, body_text, card_w - 0.5, 2.9, font_name,
-                        tokens["typography"]["body_pt"], min_pt=11, bold=False, color_rgb=c_txt)
-
     pptx_out = out_dir / "sample_master.pptx"
-    prs.save(str(pptx_out))
+    gate = render_full_deck(tokens_path, [sample_spec], pptx_out)
+    if gate["status"] != "PASS":
+        raise ValueError("Sample failed layout checks: " + ", ".join(gate["issues"]))
 
     pngs = []
     if output_format in ("png", "both"):

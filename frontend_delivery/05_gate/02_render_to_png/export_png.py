@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "03_extractors"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "05_grid_watermark_patch"))
 from shape_utils import iter_leaf_shapes
