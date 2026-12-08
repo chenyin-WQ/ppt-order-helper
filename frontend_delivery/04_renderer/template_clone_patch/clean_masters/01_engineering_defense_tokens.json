@@ -1,0 +1,23 @@
+{
+  "ppt_type": "01_engineering_defense",
+  "colors": {
+    "bg": "#F5F7FA",
+    "primary": "#0F2744",
+    "accent": "#F97316",
+    "text_dark": "#1E293B",
+    "text_muted": "#64748B",
+    "card_bg": "#FFFFFF"
+  },
+  "typography": {
+    "font_name": "微软雅黑",
+    "title_pt": 26,
+    "body_pt": 14
+  },
+  "layout": {
+    "slide_w_in": 13.333,
+    "slide_h_in": 7.5,
+    "margin_x_in": 0.75,
+    "margin_y_in": 0.55,
+    "card_radius": 0.06
+  }
+}

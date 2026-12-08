@@ -1,0 +1,23 @@
+{
+  "ppt_type": "03_business_bp",
+  "colors": {
+    "bg": "#F8FAFC",
+    "primary": "#0F172A",
+    "accent": "#0284C7",
+    "text_dark": "#1E293B",
+    "text_muted": "#64748B",
+    "card_bg": "#FFFFFF"
+  },
+  "typography": {
+    "font_name": "微软雅黑",
+    "title_pt": 26,
+    "body_pt": 14
+  },
+  "layout": {
+    "slide_w_in": 13.333,
+    "slide_h_in": 7.5,
+    "margin_x_in": 0.75,
+    "margin_y_in": 0.55,
+    "card_radius": 0.06
+  }
+}

@@ -251,7 +251,9 @@ def clone_and_fill_deck(
                     pics_to_remove.append(sh_obj._element)
                 elif img_map and (pic_idx in img_map or str(pic_idx) in img_map):
                     new_img_path = pathlib.Path(img_map.get(pic_idx, img_map.get(str(pic_idx))))
-                    if new_img_path.exists():
+                    if new_img_path.suffix.lower() == ".svg" and new_img_path.with_suffix(".png").exists():
+                        new_img_path = new_img_path.with_suffix(".png")
+                    if new_img_path.exists() and new_img_path.suffix.lower() != ".svg":
                         _, new_rId = slide.part.get_or_add_image_part(str(new_img_path))
                         blip = sh_obj._element.find(".//" + qn("a:blip"))
                         if blip is not None:

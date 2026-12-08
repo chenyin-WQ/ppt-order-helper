@@ -1,0 +1,23 @@
+{
+  "ppt_type": "02_competition_pitch",
+  "colors": {
+    "bg": "#FFFFFF",
+    "primary": "#1E5BD8",
+    "accent": "#F38A1E",
+    "text_dark": "#1E293B",
+    "text_muted": "#64748B",
+    "card_bg": "#F8FAFC"
+  },
+  "typography": {
+    "font_name": "微软雅黑",
+    "title_pt": 26,
+    "body_pt": 14
+  },
+  "layout": {
+    "slide_w_in": 13.333,
+    "slide_h_in": 7.5,
+    "margin_x_in": 0.75,
+    "margin_y_in": 0.55,
+    "card_radius": 0.06
+  }
+}

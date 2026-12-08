@@ -9,3 +9,5 @@ backend_kb_ops/01_ingestor/staging/batch_a113_report.json
 *.png
 *.pptx
 !assets/*.pptx
+!frontend_delivery/04_renderer/template_clone_patch/clean_masters/*.pptx
+!frontend_delivery/04_renderer/template_clone_patch/icons/*.png
