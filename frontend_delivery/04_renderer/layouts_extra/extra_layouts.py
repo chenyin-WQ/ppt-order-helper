@@ -14,15 +14,10 @@ sys.path.insert(0, str(BASE.parent / "ooxml_effects_patch"))
 
 from autofit import fit_text_to_box
 from ea_font_patch import apply_run_ea_font
-from effects import apply_gradient_background, apply_soft_shadow
+from effects import apply_gradient_background, apply_soft_shadow, hex_to_rgb
 
 
-def _hex_to_rgb(hex_str: str) -> RGBColor:
-    h = hex_str.lstrip("#")
-    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
-
-
-def _add_header(slide, title: str, c_pri, c_acc, font_name: str, title_pt: int):
+def add_slide_header(slide, title: str, c_pri, c_acc, font_name: str, title_pt: int):
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(0.45), Inches(0.12), Inches(0.65))
     bar.fill.solid()
     bar.fill.fore_color.rgb = c_acc
@@ -32,8 +27,8 @@ def _add_header(slide, title: str, c_pri, c_acc, font_name: str, title_pt: int):
 
 
 def render_section(slide, spec: dict, tokens: dict):
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
     font_name = tokens["typography"]["font_name"]
 
     apply_gradient_background(slide, tokens["colors"]["primary"], angle_deg=135.0)
@@ -50,13 +45,13 @@ def render_section(slide, spec: dict, tokens: dict):
 
 
 def render_2col_compare(slide, spec: dict, tokens: dict):
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
-    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = hex_to_rgb(tokens["colors"]["text_dark"])
+    c_card = hex_to_rgb(tokens["colors"]["card_bg"])
     font_name = tokens["typography"]["font_name"]
 
-    _add_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
+    add_slide_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
 
     cols = spec.get("columns", [])[:2]
     col_w, col_h, gap = 5.75, 4.85, 0.33
@@ -80,13 +75,13 @@ def render_2col_compare(slide, spec: dict, tokens: dict):
 
 
 def render_4grid_matrix(slide, spec: dict, tokens: dict):
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
-    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = hex_to_rgb(tokens["colors"]["text_dark"])
+    c_card = hex_to_rgb(tokens["colors"]["card_bg"])
     font_name = tokens["typography"]["font_name"]
 
-    _add_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
+    add_slide_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
 
     items = spec.get("items", [])[:4]
     cw, ch, gx, gy = 5.75, 2.30, 0.33, 0.25
@@ -109,12 +104,12 @@ def render_4grid_matrix(slide, spec: dict, tokens: dict):
 
 
 def render_data_evidence(slide, spec: dict, tokens: dict):
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = hex_to_rgb(tokens["colors"]["text_dark"])
     font_name = tokens["typography"]["font_name"]
 
-    _add_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
+    add_slide_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
 
     # Left: native table (with explicit column widths & EA font for WPS stability)
     table_data = spec.get("table", [])
@@ -153,13 +148,13 @@ def render_data_evidence(slide, spec: dict, tokens: dict):
 
 def render_kpi_hero(slide, spec: dict, tokens: dict):
     """Render high-impact KPI metric callout cards (e.g. '45天→5天', '-32%工时') with takeaway bar."""
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
-    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = hex_to_rgb(tokens["colors"]["text_dark"])
+    c_card = hex_to_rgb(tokens["colors"]["card_bg"])
     font_name = tokens["typography"]["font_name"]
 
-    _add_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
+    add_slide_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
 
     kpis = spec.get("kpis", [])[:3]
     n = max(1, len(kpis))

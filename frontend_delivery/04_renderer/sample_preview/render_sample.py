@@ -9,22 +9,18 @@ from pptx.util import Inches
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "text_autofit"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "layouts_extra"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "ooxml_effects_patch"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "02_render_to_png"))
 
 from autofit import fit_text_to_box
-from effects import apply_soft_shadow
+from effects import apply_soft_shadow, hex_to_rgb
 from export_png import export_pptx_to_pngs
-
-
-def _hex_to_rgb(hex_str: str) -> RGBColor:
-    h = hex_str.lstrip("#")
-    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+from extra_layouts import add_slide_header
 
 
 def _is_dark_hex(hex_str: str) -> bool:
-    h = hex_str.lstrip("#")
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    r, g, b = hex_to_rgb(hex_str)
     return (0.299 * r + 0.587 * g + 0.114 * b) < 140.0
 
 
@@ -80,11 +76,11 @@ def render_sample_slide(ppt_type: str, sample_spec: dict, out_dir: pathlib.Path,
     prs.slide_height = Inches(tokens["layout"]["slide_h_in"])
     slide = prs.slides.add_slide(prs.slide_layouts[6])
 
-    c_bg = _hex_to_rgb(tokens["colors"]["bg"])
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
-    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
+    c_bg = hex_to_rgb(tokens["colors"]["bg"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = hex_to_rgb(tokens["colors"]["text_dark"])
+    c_card = hex_to_rgb(tokens["colors"]["card_bg"])
     font_name = tokens["typography"]["font_name"]
 
     # Background fill
@@ -92,15 +88,7 @@ def render_sample_slide(ppt_type: str, sample_spec: dict, out_dir: pathlib.Path,
     bg_fill.solid()
     bg_fill.fore_color.rgb = c_bg
 
-    # Top accent bar + header assertion title
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(0.45), Inches(0.12), Inches(0.65))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = c_acc
-    bar.line.fill.background()
-
-    title_box = slide.shapes.add_textbox(Inches(1.0), Inches(0.42), Inches(11.5), Inches(0.8))
-    fit_text_to_box(title_box.text_frame, sample_spec["title"], 11.5, 0.8, font_name,
-                    tokens["typography"]["title_pt"], min_pt=20, bold=True, color_rgb=c_pri)
+    add_slide_header(slide, sample_spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
 
     # Render 3-card sample layout
     cards = sample_spec.get("cards", [])[:3]

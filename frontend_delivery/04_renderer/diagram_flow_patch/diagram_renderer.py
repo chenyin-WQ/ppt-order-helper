@@ -11,12 +11,7 @@ sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "text_autofi
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "ooxml_effects_patch"))
 
 from autofit import fit_text_to_box
-from effects import apply_soft_shadow
-
-
-def _hex_to_rgb(hex_str: str) -> RGBColor:
-    h = hex_str.lstrip("#")
-    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+from effects import apply_soft_shadow, hex_to_rgb
 
 
 def extract_flow_steps(spec: dict) -> list[dict]:
@@ -63,10 +58,10 @@ def render_native_flowchart(
     """Draw a vertical native PowerPoint flowchart with numbered badges, cards, shadows, and arrows."""
     if not steps:
         return
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
-    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = hex_to_rgb(tokens["colors"]["text_dark"])
+    c_card = hex_to_rgb(tokens["colors"]["card_bg"])
     font_name = tokens["typography"]["font_name"]
 
     n = min(4, len(steps))

@@ -4,14 +4,13 @@ from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
 
 
-def _hex_to_rgb(hex_str: str) -> RGBColor:
+def hex_to_rgb(hex_str: str) -> RGBColor:
     h = hex_str.lstrip("#")
     return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
 def _darken_hex(hex_str: str, factor: float = 0.72) -> str:
-    h = hex_str.lstrip("#")
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    r, g, b = hex_to_rgb(hex_str)
     return f"{int(r * factor):02X}{int(g * factor):02X}{int(b * factor):02X}"
 
 
@@ -21,8 +20,8 @@ def apply_gradient_background(slide, start_hex: str, end_hex: str | None = None,
     bg_fill.gradient()
     bg_fill.gradient_angle = angle_deg
     stops = bg_fill.gradient_stops
-    stops[0].color.rgb = _hex_to_rgb(start_hex)
-    stops[1].color.rgb = _hex_to_rgb(end_hex if end_hex else _darken_hex(start_hex, 0.58))
+    stops[0].color.rgb = hex_to_rgb(start_hex)
+    stops[1].color.rgb = hex_to_rgb(end_hex if end_hex else _darken_hex(start_hex, 0.58))
 
 
 def apply_soft_shadow(shape, blur_rad: int = 320000, dist: int = 30000, alpha: int = 20000):
