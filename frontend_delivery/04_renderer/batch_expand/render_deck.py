@@ -10,6 +10,8 @@ from pptx.util import Inches
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "text_autofit"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "layouts_extra"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "ooxml_effects_patch"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "diagram_flow_patch"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "01_code_checks"))
 
 from autofit import fit_text_to_box
@@ -17,6 +19,8 @@ from extra_layouts import (
     render_section, render_2col_compare, render_4grid_matrix,
     render_data_evidence, render_kpi_hero, render_image_evidence,
 )
+from effects import apply_gradient_background, apply_soft_shadow, apply_glass_overlay
+from diagram_renderer import extract_flow_steps, render_native_flowchart
 from gate_check import check_pptx_deck
 
 
@@ -51,12 +55,15 @@ def render_full_deck(
         bg_fill.fore_color.rgb = c_pri if spec.get("role") in ("cover", "ending") else c_bg
 
         if spec.get("role") in ("cover", "ending"):
-            tbox = slide.shapes.add_textbox(Inches(1.0), Inches(2.2), Inches(11.3), Inches(1.6))
-            fit_text_to_box(tbox.text_frame, spec["title"], 11.3, 1.6, font_name, 36, min_pt=24, bold=True,
+            apply_gradient_background(slide, tokens["colors"]["primary"], angle_deg=135.0)
+            glass = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.75), Inches(1.85), Inches(11.83), Inches(3.55))
+            apply_glass_overlay(glass)
+            tbox = slide.shapes.add_textbox(Inches(1.1), Inches(2.2), Inches(11.1), Inches(1.6))
+            fit_text_to_box(tbox.text_frame, spec["title"], 11.1, 1.6, font_name, 36, min_pt=24, bold=True,
                             color_rgb=RGBColor(255, 255, 255))
             if spec.get("subtitle"):
-                sbox = slide.shapes.add_textbox(Inches(1.0), Inches(4.0), Inches(11.3), Inches(1.0))
-                fit_text_to_box(sbox.text_frame, spec["subtitle"], 11.3, 1.0, font_name, 18, min_pt=14, bold=False,
+                sbox = slide.shapes.add_textbox(Inches(1.1), Inches(4.0), Inches(11.1), Inches(1.0))
+                fit_text_to_box(sbox.text_frame, spec["subtitle"], 11.1, 1.0, font_name, 18, min_pt=14, bold=False,
                                 color_rgb=c_acc)
         elif spec.get("role") == "section":
             render_section(slide, spec, tokens)
@@ -92,6 +99,7 @@ def render_full_deck(
                     shp.fill.solid()
                     shp.fill.fore_color.rgb = c_card
                     shp.line.color.rgb = c_pri
+                    apply_soft_shadow(shp)
 
                     ch = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(1.95), Inches(cw - 0.5), Inches(0.7))
                     fit_text_to_box(ch.text_frame, card["heading"], cw - 0.5, 0.7, font_name, 18, min_pt=14, bold=True, color_rgb=c_pri)
@@ -101,24 +109,20 @@ def render_full_deck(
                     fit_text_to_box(cb.text_frame, btxt, cw - 0.5, 3.5, font_name,
                                     tokens["typography"]["body_pt"], min_pt=11, bold=False, color_rgb=c_txt)
             else:
-                # Upgrade pure-bullet slides to Left-Text + Right-Visual placeholder split
+                # Upgrade pure-bullet slides to Left-Text + Right Native Flowchart Diagram
                 pts = spec.get("points", [])
                 left_card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.75), Inches(1.65), Inches(6.2), Inches(4.85))
                 left_card.fill.solid()
                 left_card.fill.fore_color.rgb = c_card
                 left_card.line.color.rgb = c_pri
+                apply_soft_shadow(left_card)
 
                 bbox = slide.shapes.add_textbox(Inches(1.05), Inches(1.95), Inches(5.6), Inches(4.25))
                 fit_text_to_box(bbox.text_frame, "\n\n".join(f"• {p}" for p in pts), 5.6, 4.25, font_name,
                                 tokens["typography"]["body_pt"] + 1, min_pt=12, bold=False, color_rgb=c_txt)
 
-                right_box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(7.25), Inches(1.65), Inches(5.33), Inches(4.85))
-                right_box.fill.solid()
-                right_box.fill.fore_color.rgb = RGBColor(238, 244, 255)
-                right_box.line.color.rgb = c_acc
-                hint = spec.get("visual_hint", "建议配图：实物图 / 仿真对比图 / 数据图表")
-                fit_text_to_box(right_box.text_frame, f"[ 视觉证据位 ]\n\n{hint}", 4.8, 3.0, font_name,
-                                15, min_pt=12, bold=True, color_rgb=c_pri)
+                flow_steps = extract_flow_steps(spec)
+                render_native_flowchart(slide, 7.25, 1.65, 5.33, 4.85, flow_steps, tokens)
 
     out_pptx.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_pptx))

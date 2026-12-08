@@ -11,9 +11,11 @@ from pptx.util import Inches, Pt
 BASE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE.parent / "text_autofit"))
 sys.path.insert(0, str(BASE.parent / "font_ea_patch"))
+sys.path.insert(0, str(BASE.parent / "ooxml_effects_patch"))
 
 from autofit import fit_text_to_box
 from ea_font_patch import apply_run_ea_font
+from effects import apply_gradient_background, apply_soft_shadow
 
 
 def _hex_to_rgb(hex_str: str) -> RGBColor:
@@ -35,9 +37,7 @@ def render_section(slide, spec: dict, tokens: dict):
     c_acc = _hex_to_rgb(tokens["colors"]["accent"])
     font_name = tokens["typography"]["font_name"]
 
-    bg = slide.background.fill
-    bg.solid()
-    bg.fore_color.rgb = c_pri
+    apply_gradient_background(slide, tokens["colors"]["primary"], angle_deg=135.0)
 
     num_txt = spec.get("section_num", "01")
     nbox = slide.shapes.add_textbox(Inches(1.2), Inches(2.0), Inches(2.4), Inches(1.4))
@@ -67,6 +67,7 @@ def render_2col_compare(slide, spec: dict, tokens: dict):
         shp.fill.solid()
         shp.fill.fore_color.rgb = RGBColor(238, 244, 255) if idx == 1 else c_card
         shp.line.color.rgb = c_acc if idx == 1 else c_pri
+        apply_soft_shadow(shp)
 
         badge = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx + 0.3), Inches(1.9), Inches(5.15), Inches(0.45))
         badge.fill.solid()
@@ -98,6 +99,7 @@ def render_4grid_matrix(slide, spec: dict, tokens: dict):
         shp.fill.solid()
         shp.fill.fore_color.rgb = c_card
         shp.line.color.rgb = c_acc if idx == 0 else c_pri
+        apply_soft_shadow(shp)
 
         hbox = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(cy + 0.18), Inches(cw - 0.5), Inches(0.45))
         fit_text_to_box(hbox.text_frame, f"0{idx + 1}  {item['heading']}", cw - 0.5, 0.45, font_name, 16, min_pt=13, bold=True, color_rgb=c_pri)
@@ -229,6 +231,7 @@ def render_kpi_hero(slide, spec: dict, tokens: dict):
         card.fill.solid()
         card.fill.fore_color.rgb = c_card
         card.line.color.rgb = c_acc if idx == 0 else c_pri
+        apply_soft_shadow(card)
 
         top_strip = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(1.75), Inches(cw), Inches(0.14))
         top_strip.fill.solid()
