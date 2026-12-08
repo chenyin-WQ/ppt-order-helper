@@ -83,10 +83,44 @@ def _pillow_render_slide(slide, sw_emu: int, sh_emu: int, out_png: pathlib.Path)
                     draw.rectangle([cx0, cy0, cx1, cy1], fill=fill_c, outline=(200, 210, 225), width=1)
                     draw.text((cx0 + 6, cy0 + 8), cell.text.strip()[:18], fill=txt_c, font=_find_font(14))
 
-        # Draw chart placeholder box in Pillow preview
+        # Draw actual bar chart in Pillow preview when COM/LibreOffice is unavailable
         if sh.has_chart:
-            draw.rectangle([x0, y0, x1, y1], fill=(241, 245, 249), outline=(30, 91, 216), width=2)
-            draw.text((x0 + 16, y0 + 16), "[ Native PowerPoint Chart ]", fill=(30, 91, 216), font=_find_font(18))
+            draw.rectangle([x0, y0, x1, y1], fill=(248, 250, 252), outline=(203, 213, 225), width=2)
+            try:
+                ch = sh.chart
+                cats = [str(c) for c in ch.plots[0].categories] if ch.plots else []
+                series_list = [(s.name, [float(v or 0) for v in s.values]) for s in ch.series]
+                max_v = max([v for _, vals in series_list for v in vals] + [1.0])
+                palette = [(30, 91, 216), (249, 115, 22), (13, 148, 136), (100, 116, 139)]
+
+                # Legend at top
+                lx = x0 + 18
+                for si, (s_name, _) in enumerate(series_list[:4]):
+                    col = palette[si % len(palette)]
+                    draw.rectangle([lx, y0 + 14, lx + 14, y0 + 28], fill=col)
+                    draw.text((lx + 20, y0 + 12), str(s_name)[:14], fill=(30, 41, 59), font=_find_font(13))
+                    lx += 130
+
+                # Plot bars
+                px0, py0 = x0 + 36, y0 + 48
+                px1, py1 = x1 - 20, y1 - 36
+                draw.line([px0, py1, px1, py1], fill=(148, 163, 184), width=2)
+                n_cat = max(1, len(cats))
+                n_ser = max(1, len(series_list))
+                grp_w = (px1 - px0) / n_cat
+                bar_w = max(8, int((grp_w * 0.68) / n_ser))
+                for ci, cat in enumerate(cats):
+                    gx = px0 + ci * grp_w + grp_w * 0.16
+                    for si, (_, vals) in enumerate(series_list):
+                        val = vals[ci] if ci < len(vals) else 0.0
+                        bh = int((val / max_v) * max(20, py1 - py0 - 20))
+                        bx0 = int(gx + si * (bar_w + 4))
+                        by0 = py1 - bh
+                        draw.rectangle([bx0, by0, bx0 + bar_w, py1], fill=palette[si % len(palette)])
+                        draw.text((bx0, max(py0, by0 - 16)), f"{val:g}", fill=(51, 65, 85), font=_find_font(11))
+                    draw.text((int(gx), py1 + 6), cat[:10], fill=(30, 41, 59), font=_find_font(12))
+            except Exception:
+                draw.text((x0 + 16, y0 + 16), "[ Native PowerPoint Chart ]", fill=(30, 91, 216), font=_find_font(18))
 
         # Draw text
         if sh.has_text_frame and sh.text_frame.text.strip():

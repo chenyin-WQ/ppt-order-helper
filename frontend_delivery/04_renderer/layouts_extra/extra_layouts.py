@@ -147,3 +147,53 @@ def render_data_evidence(slide, spec: dict, tokens: dict):
         for s_name, s_vals in chart_spec["series"]:
             cdata.add_series(s_name, s_vals)
         slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(6.85), Inches(1.70), Inches(5.73), Inches(4.5), cdata)
+
+
+def render_kpi_hero(slide, spec: dict, tokens: dict):
+    """Render high-impact KPI metric callout cards (e.g. '45天→5天', '-32%工时') with takeaway bar."""
+    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
+    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
+    font_name = tokens["typography"]["font_name"]
+
+    _add_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
+
+    kpis = spec.get("kpis", [])[:3]
+    n = max(1, len(kpis))
+    gap = 0.30
+    total_w = 11.83
+    cw = (total_w - gap * (n - 1)) / n
+
+    for idx, k in enumerate(kpis):
+        cx = 0.75 + idx * (cw + gap)
+        card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cx), Inches(1.75), Inches(cw), Inches(3.85))
+        card.fill.solid()
+        card.fill.fore_color.rgb = c_card
+        card.line.color.rgb = c_acc if idx == 0 else c_pri
+
+        top_strip = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(1.75), Inches(cw), Inches(0.14))
+        top_strip.fill.solid()
+        top_strip.fill.fore_color.rgb = c_acc if idx == 0 else c_pri
+        top_strip.line.fill.background()
+
+        vbox = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(2.15), Inches(cw - 0.5), Inches(1.2))
+        fit_text_to_box(vbox.text_frame, str(k.get("value", "")), cw - 0.5, 1.2, font_name, 40, min_pt=24, bold=True,
+                        color_rgb=c_acc if idx == 0 else c_pri)
+
+        lbox = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(3.40), Inches(cw - 0.5), Inches(0.65))
+        fit_text_to_box(lbox.text_frame, str(k.get("label", "")), cw - 0.5, 0.65, font_name, 17, min_pt=13, bold=True,
+                        color_rgb=c_pri)
+
+        dbox = slide.shapes.add_textbox(Inches(cx + 0.25), Inches(4.10), Inches(cw - 0.5), Inches(1.25))
+        fit_text_to_box(dbox.text_frame, str(k.get("detail", "")), cw - 0.5, 1.25, font_name,
+                        tokens["typography"]["body_pt"], min_pt=11, bold=False, color_rgb=c_txt)
+
+    if spec.get("takeaway"):
+        banner = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.75), Inches(5.85), Inches(11.83), Inches(0.82))
+        banner.fill.solid()
+        banner.fill.fore_color.rgb = c_pri
+        banner.line.fill.background()
+        tbox = slide.shapes.add_textbox(Inches(1.0), Inches(5.98), Inches(11.3), Inches(0.58))
+        fit_text_to_box(tbox.text_frame, spec["takeaway"], 11.3, 0.58, font_name, 16, min_pt=12, bold=True,
+                        color_rgb=RGBColor(255, 255, 255))

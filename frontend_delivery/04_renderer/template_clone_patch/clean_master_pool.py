@@ -80,6 +80,13 @@ def build_clean_master(ppt_type: str) -> pathlib.Path:
         {"role": "content", "layout": "data_evidence", "title": "[论断标题：实测数据与指标验证]",
          "table": [["指标", "基线", "本方案"], ["周期", "[待补充]", "[待补充]"], ["良率", "[待补充]", "[待补充]"]],
          "chart": {"categories": ["维度 A", "维度 B", "维度 C"], "series": [("基线", (40, 50, 60)), ("本方案", (80, 88, 95))]}},
+        {"role": "content", "layout": "kpi_hero", "title": "[论断标题：核心量化成果战报]",
+         "kpis": [
+             {"value": "[指标 1]", "label": "[核心收益 A]", "detail": "[关键证据与对比基线]"},
+             {"value": "[指标 2]", "label": "[核心收益 B]", "detail": "[关键证据与对比基线]"},
+             {"value": "[指标 3]", "label": "[核心收益 C]", "detail": "[关键证据与对比基线]"},
+         ],
+         "takeaway": "[底部一句话结论：可量化交付价值总结]"},
         {"role": "ending", "title": "感谢聆听 · 欢迎指正", "subtitle": "[联系信息 / 交付说明]"},
     ]
 

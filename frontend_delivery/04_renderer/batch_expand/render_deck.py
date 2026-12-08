@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "layouts_ext
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "01_code_checks"))
 
 from autofit import fit_text_to_box
-from extra_layouts import render_section, render_2col_compare, render_4grid_matrix, render_data_evidence
+from extra_layouts import render_section, render_2col_compare, render_4grid_matrix, render_data_evidence, render_kpi_hero
 from gate_check import check_pptx_deck
 
 
@@ -57,6 +57,8 @@ def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_
             render_4grid_matrix(slide, spec, tokens)
         elif spec.get("layout") == "data_evidence" or spec.get("table") or spec.get("chart"):
             render_data_evidence(slide, spec, tokens)
+        elif spec.get("layout") == "kpi_hero" or spec.get("kpis"):
+            render_kpi_hero(slide, spec, tokens)
         else:
             bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(0.45), Inches(0.12), Inches(0.65))
             bar.fill.solid()
