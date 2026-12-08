@@ -1,0 +1,38 @@
+name: PPT Order Helper QA
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install python-pptx pillow
+
+      - name: Profile contract guards
+        run: |
+          python -c "import sys; sys.path.insert(0, '00_stability_qa/01_contract_guards'); import contract_validator as cv; errs = cv.validate_profiles_contract(); assert not errs, errs; print('CI_PROFILES_CONTRACT_PASS')"
+
+      - name: Smoke tests
+        run: python 00_stability_qa/02_unit_smoke_tests/test_smoke.py
+
+      - name: End-to-end pipeline test
+        run: python 00_stability_qa/02_unit_smoke_tests/run_e2e_test.py
+
+      - name: Profile golden regression (4 PPT types + watermark roundtrip)
+        run: |
+          python -c "import sys; sys.path.insert(0, '00_stability_qa/03_golden_regression'); import run_golden_regression as rg; rg.run_profile_golden_regression()"
