@@ -5,7 +5,7 @@ import sys
 from PIL import Image, ImageDraw
 from pptx import Presentation
 
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "template_clone_patch"))
 
 from template_cloner import clone_and_fill_deck, inspect_template_slots

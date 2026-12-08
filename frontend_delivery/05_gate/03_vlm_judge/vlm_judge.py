@@ -8,7 +8,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.util import Pt
 
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "03_extractors"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "02_render_to_png"))
 

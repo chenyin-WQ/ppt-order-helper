@@ -7,7 +7,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches
 
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "text_autofit"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "layouts_extra"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "ooxml_effects_patch"))

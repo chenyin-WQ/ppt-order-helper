@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 GOLDEN_CFG = pathlib.Path(__file__).resolve().parent / "golden_cases.json"
 REPORT_PATH = ROOT / "backend_kb_ops" / "01_ingestor" / "staging" / "batch_a113_report.json"
 
