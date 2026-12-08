@@ -1,0 +1,180 @@
+"""template_clone_patch: Clone real reference PPTX slides and replace text slots in-place preserving full styling."""
+import pathlib
+import sys
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.oxml.ns import qn
+from pptx.util import Pt
+
+ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "03_extractors"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "04_ooxml_integrity_patch"))
+
+from shape_utils import iter_leaf_shapes
+from ooxml_check import check_ooxml_integrity
+
+
+def inspect_template_slots(template_pptx: pathlib.Path, slide_indices: list[int] | None = None) -> list[dict]:
+    """Return reading-order text, image, and table slots for selected 1-based slide indices."""
+    prs = Presentation(str(template_pptx))
+    sw, sh = prs.slide_width, prs.slide_height
+    targets = slide_indices or list(range(1, len(prs.slides) + 1))
+    result = []
+
+    for idx in targets:
+        slide = prs.slides[idx - 1]
+        slots = []
+        image_slots = []
+        table_slots = []
+        img_i = 0
+        tbl_i = 0
+        for _, sh_obj, l, t, w, h in iter_leaf_shapes(slide.shapes):
+            pos = {
+                "top_ratio": round(t / sh, 3),
+                "left_ratio": round(l / sw, 3),
+                "width_ratio": round(w / sw, 3),
+                "height_ratio": round(h / sh, 3),
+                "name": getattr(sh_obj, "name", ""),
+            }
+            if sh_obj.has_text_frame and sh_obj.text_frame.text.strip():
+                slots.append({**pos, "text": sh_obj.text_frame.text.strip()})
+            if sh_obj.shape_type == MSO_SHAPE_TYPE.PICTURE:
+                image_slots.append({**pos, "image_idx": img_i})
+                img_i += 1
+            if sh_obj.has_table:
+                tbl = sh_obj.table
+                table_slots.append({
+                    **pos,
+                    "table_idx": tbl_i,
+                    "rows": len(tbl.rows),
+                    "cols": len(tbl.columns),
+                    "header": [c.text.strip() for c in tbl.rows[0].cells] if len(tbl.rows) > 0 else [],
+                })
+                tbl_i += 1
+        slots.sort(key=lambda s: (round(s["top_ratio"], 2), round(s["left_ratio"], 2)))
+        result.append({
+            "slide_idx": idx,
+            "slots": slots,
+            "image_slots": image_slots,
+            "table_slots": table_slots,
+        })
+    return result
+
+
+def _replace_text_preserve_style(tf, new_text: str):
+    """Replace text_frame content in-place at the run level, preserving original template styling."""
+    orig_len = max(1, len(tf.text.strip()))
+    new_lines = new_text.split("\n")
+    paras = list(tf.paragraphs)
+    if not paras:
+        tf.text = new_text
+        return
+
+    # Scale font slightly only if new text is notably longer than original placeholder
+    scale = 1.0
+    if len(new_text) > orig_len * 1.25:
+        scale = max(0.72, (orig_len * 1.15 / max(1, len(new_text))) ** 0.5)
+
+    for pi, p in enumerate(paras):
+        line_val = new_lines[pi] if pi < len(new_lines) else ""
+        if pi == len(paras) - 1 and len(new_lines) > len(paras):
+            line_val = "\n".join(new_lines[pi:])
+        if p.runs:
+            p.runs[0].text = line_val
+            for r in p.runs[1:]:
+                r.text = ""
+            if scale < 1.0 and p.runs[0].font.size is not None:
+                cur_pt = p.runs[0].font.size.pt
+                p.runs[0].font.size = Pt(max(10.0, round(cur_pt * scale, 1)))
+        else:
+            p.text = line_val
+
+
+def clone_and_fill_deck(
+    template_pptx: pathlib.Path,
+    slide_plans: list[dict],
+    out_pptx: pathlib.Path,
+) -> dict:
+    """Keep & reorder chosen template slides, replace matched text slots in-place, and validate OOXML."""
+    prs = Presentation(str(template_pptx))
+    sldIdLst = prs.slides._sldIdLst
+    all_sldIds = list(sldIdLst)
+
+    chosen_indices = [plan["template_slide_idx"] for plan in slide_plans]
+    if len(set(chosen_indices)) != len(chosen_indices):
+        raise ValueError("Duplicate template_slide_idx not supported in single-pass reorder; pick distinct slides.")
+
+    # Remove unused slides cleanly from sldIdLst and package relationships
+    keep_set = set(chosen_indices)
+    kept_by_idx = {}
+    for idx_1, sldId in enumerate(all_sldIds, start=1):
+        if idx_1 in keep_set:
+            kept_by_idx[idx_1] = sldId
+        else:
+            rId = sldId.rId
+            prs.part.drop_rel(rId)
+        sldIdLst.remove(sldId)
+
+    # Re-append in requested order
+    for idx_1 in chosen_indices:
+        sldIdLst.append(kept_by_idx[idx_1])
+
+    # Apply text, table, and image replacements per slide
+    replaced_count = 0
+    replaced_tables = 0
+    replaced_images = 0
+    for slide, plan in zip(prs.slides, slide_plans):
+        rep_map = plan.get("replacements", {})
+        tbl_map = plan.get("table_replacements", {})
+        if not tbl_map and plan.get("table_rows"):
+            tbl_map = {0: plan["table_rows"]}
+        img_map = plan.get("image_replacements", {})
+
+        pic_idx = 0
+        tbl_idx = 0
+        for _, sh_obj, _, _, _, _ in iter_leaf_shapes(slide.shapes):
+            if rep_map and sh_obj.has_text_frame and sh_obj.text_frame.text.strip():
+                cur = sh_obj.text_frame.text.strip()
+                for key, new_val in rep_map.items():
+                    if key == cur or key in cur:
+                        _replace_text_preserve_style(sh_obj.text_frame, new_val)
+                        replaced_count += 1
+                        break
+
+            if sh_obj.has_table:
+                tbl_rows = tbl_map.get(tbl_idx, tbl_map.get(str(tbl_idx)))
+                if tbl_rows:
+                    tbl = sh_obj.table
+                    for ri, row_vals in enumerate(tbl_rows):
+                        if ri >= len(tbl.rows):
+                            break
+                        for ci, val in enumerate(row_vals):
+                            if ci >= len(tbl.columns):
+                                break
+                            _replace_text_preserve_style(tbl.cell(ri, ci).text_frame, str(val))
+                    replaced_tables += 1
+                tbl_idx += 1
+
+            if sh_obj.shape_type == MSO_SHAPE_TYPE.PICTURE:
+                if img_map and (pic_idx in img_map or str(pic_idx) in img_map):
+                    new_img_path = pathlib.Path(img_map.get(pic_idx, img_map.get(str(pic_idx))))
+                    if new_img_path.exists():
+                        _, new_rId = slide.part.get_or_add_image_part(str(new_img_path))
+                        blip = sh_obj._element.find(".//" + qn("a:blip"))
+                        if blip is not None:
+                            blip.set(qn("r:embed"), new_rId)
+                            replaced_images += 1
+                pic_idx += 1
+
+    out_pptx.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(str(out_pptx))
+    ooxml_issues = check_ooxml_integrity(out_pptx)
+    return {
+        "out_pptx": str(out_pptx),
+        "slide_count": len(prs.slides),
+        "replaced_slots": replaced_count,
+        "replaced_tables": replaced_tables,
+        "replaced_images": replaced_images,
+        "ooxml_status": "PASS" if not ooxml_issues else "FAIL",
+        "ooxml_issues": ooxml_issues,
+    }
