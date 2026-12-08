@@ -1,0 +1,544 @@
+[
+  {
+    "slide_idx": 1,
+    "slots": [
+      {
+        "top_ratio": 0.061,
+        "left_ratio": 0.102,
+        "width_ratio": 0.427,
+        "height_ratio": 0.054,
+        "name": "文本框 47",
+        "text": "[顶部项目归属]"
+      },
+      {
+        "top_ratio": 0.183,
+        "left_ratio": 0.06,
+        "width_ratio": 0.395,
+        "height_ratio": 0.148,
+        "name": "文本框 32",
+        "text": "[ENG TAG]"
+      },
+      {
+        "top_ratio": 0.327,
+        "left_ratio": 0.062,
+        "width_ratio": 0.467,
+        "height_ratio": 0.121,
+        "name": "文本占位符 1",
+        "text": "[封面主标题]"
+      },
+      {
+        "top_ratio": 0.455,
+        "left_ratio": 0.113,
+        "width_ratio": 0.415,
+        "height_ratio": 0.103,
+        "name": "矩形 33",
+        "text": "[封面副标题]"
+      },
+      {
+        "top_ratio": 0.621,
+        "left_ratio": 0.057,
+        "width_ratio": 0.389,
+        "height_ratio": 0.065,
+        "name": "文本占位符 3",
+        "text": "[团队 / 部门信息]"
+      },
+      {
+        "top_ratio": 0.684,
+        "left_ratio": 0.056,
+        "width_ratio": 0.277,
+        "height_ratio": 0.094,
+        "name": "文本框 31",
+        "text": "[日期 / 备注]"
+      }
+    ],
+    "image_slots": [
+      {
+        "top_ratio": -0.003,
+        "left_ratio": 0.0,
+        "width_ratio": 1.003,
+        "height_ratio": 1.003,
+        "name": "图片 2",
+        "image_idx": 0
+      },
+      {
+        "top_ratio": 0.028,
+        "left_ratio": 0.034,
+        "width_ratio": 0.072,
+        "height_ratio": 0.1,
+        "name": "图片 48",
+        "image_idx": 1
+      },
+      {
+        "top_ratio": 0.152,
+        "left_ratio": 0.542,
+        "width_ratio": 0.487,
+        "height_ratio": 0.692,
+        "name": "图片 3",
+        "image_idx": 2
+      }
+    ],
+    "table_slots": []
+  },
+  {
+    "slide_idx": 2,
+    "slots": [
+      {
+        "top_ratio": 0.063,
+        "left_ratio": 0.054,
+        "width_ratio": 0.379,
+        "height_ratio": 0.076,
+        "name": "文本占位符 2",
+        "text": "[1.1 页眉标题]"
+      },
+      {
+        "top_ratio": 0.249,
+        "left_ratio": 0.66,
+        "width_ratio": 0.259,
+        "height_ratio": 0.058,
+        "name": "文本框 56",
+        "text": "[要点卡片 1]"
+      },
+      {
+        "top_ratio": 0.403,
+        "left_ratio": 0.66,
+        "width_ratio": 0.271,
+        "height_ratio": 0.125,
+        "name": "文本框 55",
+        "text": "[要点卡片 2]"
+      },
+      {
+        "top_ratio": 0.605,
+        "left_ratio": 0.66,
+        "width_ratio": 0.285,
+        "height_ratio": 0.125,
+        "name": "文本框 57",
+        "text": "[要点卡片 3]"
+      },
+      {
+        "top_ratio": 0.823,
+        "left_ratio": 0.175,
+        "width_ratio": 0.65,
+        "height_ratio": 0.095,
+        "name": "矩形 59",
+        "text": "[底部核心结论]"
+      }
+    ],
+    "image_slots": [],
+    "table_slots": []
+  },
+  {
+    "slide_idx": 3,
+    "slots": [
+      {
+        "top_ratio": 0.063,
+        "left_ratio": 0.054,
+        "width_ratio": 0.379,
+        "height_ratio": 0.076,
+        "name": "文本占位符 2",
+        "text": "[1.2 四宫格页眉]"
+      },
+      {
+        "top_ratio": 0.19,
+        "left_ratio": 0.065,
+        "width_ratio": 0.194,
+        "height_ratio": 0.054,
+        "name": "文本框 201",
+        "text": "[卡片 01 标题]"
+      },
+      {
+        "top_ratio": 0.19,
+        "left_ratio": 0.595,
+        "width_ratio": 0.256,
+        "height_ratio": 0.054,
+        "name": "文本框 204",
+        "text": "[卡片 02 标题]"
+      },
+      {
+        "top_ratio": 0.241,
+        "left_ratio": 0.759,
+        "width_ratio": 0.195,
+        "height_ratio": 0.173,
+        "name": "文本框 205",
+        "text": "[卡片 02 正文]"
+      },
+      {
+        "top_ratio": 0.268,
+        "left_ratio": 0.241,
+        "width_ratio": 0.162,
+        "height_ratio": 0.124,
+        "name": "文本框 202",
+        "text": "[卡片 01 正文]"
+      },
+      {
+        "top_ratio": 0.485,
+        "left_ratio": 0.065,
+        "width_ratio": 0.188,
+        "height_ratio": 0.054,
+        "name": "文本框 230",
+        "text": "[卡片 03 标题]"
+      },
+      {
+        "top_ratio": 0.485,
+        "left_ratio": 0.595,
+        "width_ratio": 0.15,
+        "height_ratio": 0.054,
+        "name": "文本框 232",
+        "text": "[卡片 04 标题]"
+      },
+      {
+        "top_ratio": 0.506,
+        "left_ratio": 0.759,
+        "width_ratio": 0.183,
+        "height_ratio": 0.218,
+        "name": "文本框 231",
+        "text": "[卡片 04 正文]"
+      },
+      {
+        "top_ratio": 0.53,
+        "left_ratio": 0.241,
+        "width_ratio": 0.158,
+        "height_ratio": 0.172,
+        "name": "文本框 229",
+        "text": "[卡片 03 正文]"
+      },
+      {
+        "top_ratio": 0.768,
+        "left_ratio": 0.162,
+        "width_ratio": 0.687,
+        "height_ratio": 0.175,
+        "name": "文本框 17",
+        "text": "[底部总结横幅]"
+      }
+    ],
+    "image_slots": [
+      {
+        "top_ratio": 0.043,
+        "left_ratio": 0.909,
+        "width_ratio": 0.054,
+        "height_ratio": 0.098,
+        "name": "图片 83",
+        "image_idx": 0
+      },
+      {
+        "top_ratio": 0.244,
+        "left_ratio": 0.068,
+        "width_ratio": 0.156,
+        "height_ratio": 0.173,
+        "name": "图片 200",
+        "image_idx": 1
+      },
+      {
+        "top_ratio": 0.244,
+        "left_ratio": 0.603,
+        "width_ratio": 0.156,
+        "height_ratio": 0.173,
+        "name": "图片 203",
+        "image_idx": 2
+      },
+      {
+        "top_ratio": 0.531,
+        "left_ratio": 0.068,
+        "width_ratio": 0.156,
+        "height_ratio": 0.173,
+        "name": "图片 228",
+        "image_idx": 3
+      },
+      {
+        "top_ratio": 0.534,
+        "left_ratio": 0.603,
+        "width_ratio": 0.156,
+        "height_ratio": 0.173,
+        "name": "图片 233",
+        "image_idx": 4
+      }
+    ],
+    "table_slots": []
+  },
+  {
+    "slide_idx": 4,
+    "slots": [
+      {
+        "top_ratio": 0.059,
+        "left_ratio": 0.053,
+        "width_ratio": 0.398,
+        "height_ratio": 0.09,
+        "name": "文本占位符 27",
+        "text": "[2.1 方案页眉]"
+      },
+      {
+        "top_ratio": 0.17,
+        "left_ratio": 0.098,
+        "width_ratio": 0.305,
+        "height_ratio": 0.054,
+        "name": "文本框 23",
+        "text": "[方案 01 标题]"
+      },
+      {
+        "top_ratio": 0.17,
+        "left_ratio": 0.601,
+        "width_ratio": 0.299,
+        "height_ratio": 0.054,
+        "name": "文本框 29",
+        "text": "[方案 02 标题]"
+      },
+      {
+        "top_ratio": 0.21,
+        "left_ratio": 0.119,
+        "width_ratio": 0.263,
+        "height_ratio": 0.124,
+        "name": "文本框 26",
+        "text": "[方案 01 正文]"
+      },
+      {
+        "top_ratio": 0.21,
+        "left_ratio": 0.631,
+        "width_ratio": 0.238,
+        "height_ratio": 0.126,
+        "name": "文本框 41",
+        "text": "[方案 02 正文]"
+      },
+      {
+        "top_ratio": 0.556,
+        "left_ratio": 0.089,
+        "width_ratio": 0.324,
+        "height_ratio": 0.054,
+        "name": "文本框 42",
+        "text": "[方案 03 标题]"
+      },
+      {
+        "top_ratio": 0.556,
+        "left_ratio": 0.576,
+        "width_ratio": 0.348,
+        "height_ratio": 0.054,
+        "name": "文本框 58",
+        "text": "[方案 04 标题]"
+      },
+      {
+        "top_ratio": 0.6,
+        "left_ratio": 0.101,
+        "width_ratio": 0.3,
+        "height_ratio": 0.124,
+        "name": "文本框 22",
+        "text": "[方案 03 正文]"
+      },
+      {
+        "top_ratio": 0.6,
+        "left_ratio": 0.588,
+        "width_ratio": 0.326,
+        "height_ratio": 0.107,
+        "name": "文本框 27",
+        "text": "[方案 04 正文]"
+      }
+    ],
+    "image_slots": [
+      {
+        "top_ratio": 0.043,
+        "left_ratio": 0.909,
+        "width_ratio": 0.054,
+        "height_ratio": 0.098,
+        "name": "图片 83",
+        "image_idx": 0
+      },
+      {
+        "top_ratio": 0.34,
+        "left_ratio": 0.601,
+        "width_ratio": 0.151,
+        "height_ratio": 0.178,
+        "name": "图片 43",
+        "image_idx": 1
+      },
+      {
+        "top_ratio": 0.34,
+        "left_ratio": 0.757,
+        "width_ratio": 0.151,
+        "height_ratio": 0.178,
+        "name": "图片 44",
+        "image_idx": 2
+      },
+      {
+        "top_ratio": 0.734,
+        "left_ratio": 0.105,
+        "width_ratio": 0.151,
+        "height_ratio": 0.178,
+        "name": "图片 45",
+        "image_idx": 3
+      },
+      {
+        "top_ratio": 0.736,
+        "left_ratio": 0.263,
+        "width_ratio": 0.151,
+        "height_ratio": 0.178,
+        "name": "图片 46",
+        "image_idx": 4
+      },
+      {
+        "top_ratio": 0.344,
+        "left_ratio": 0.105,
+        "width_ratio": 0.307,
+        "height_ratio": 0.176,
+        "name": "图片 47",
+        "image_idx": 5
+      },
+      {
+        "top_ratio": 0.732,
+        "left_ratio": 0.601,
+        "width_ratio": 0.151,
+        "height_ratio": 0.178,
+        "name": "图片 50",
+        "image_idx": 6
+      },
+      {
+        "top_ratio": 0.732,
+        "left_ratio": 0.757,
+        "width_ratio": 0.151,
+        "height_ratio": 0.178,
+        "name": "图片 51",
+        "image_idx": 7
+      }
+    ],
+    "table_slots": []
+  },
+  {
+    "slide_idx": 5,
+    "slots": [
+      {
+        "top_ratio": 0.059,
+        "left_ratio": 0.053,
+        "width_ratio": 0.398,
+        "height_ratio": 0.09,
+        "name": "文本占位符 27",
+        "text": "[2.2 对比页眉]"
+      },
+      {
+        "top_ratio": 0.153,
+        "left_ratio": 0.318,
+        "width_ratio": 0.343,
+        "height_ratio": 0.058,
+        "name": "文本框 119",
+        "text": "[表格标题]"
+      },
+      {
+        "top_ratio": 0.628,
+        "left_ratio": 0.102,
+        "width_ratio": 0.215,
+        "height_ratio": 0.242,
+        "name": "文本框 124",
+        "text": "[左侧优势要点]"
+      },
+      {
+        "top_ratio": 0.628,
+        "left_ratio": 0.658,
+        "width_ratio": 0.268,
+        "height_ratio": 0.242,
+        "name": "文本框 125",
+        "text": "[右侧优势要点]"
+      },
+      {
+        "top_ratio": 0.651,
+        "left_ratio": 0.394,
+        "width_ratio": 0.135,
+        "height_ratio": 0.208,
+        "name": "文本框 120",
+        "text": "[中心徽章结论]"
+      }
+    ],
+    "image_slots": [
+      {
+        "top_ratio": 0.592,
+        "left_ratio": 0.369,
+        "width_ratio": 0.241,
+        "height_ratio": 0.361,
+        "name": "图片 141",
+        "image_idx": 0
+      },
+      {
+        "top_ratio": 0.588,
+        "left_ratio": 0.403,
+        "width_ratio": 0.189,
+        "height_ratio": 0.335,
+        "name": "图片 151",
+        "image_idx": 1
+      },
+      {
+        "top_ratio": 0.043,
+        "left_ratio": 0.909,
+        "width_ratio": 0.054,
+        "height_ratio": 0.098,
+        "name": "图片 83",
+        "image_idx": 2
+      }
+    ],
+    "table_slots": [
+      {
+        "top_ratio": 0.218,
+        "left_ratio": 0.053,
+        "width_ratio": 0.9,
+        "height_ratio": 0.242,
+        "name": "表格 2",
+        "table_idx": 0,
+        "rows": 3,
+        "cols": 7,
+        "header": [
+          "名称",
+          "发售上市价(元)",
+          "清洁效率(㎡/min)",
+          "重量（kg）",
+          "最大清洁高度（m）",
+          "清洁准备时间（h）",
+          "能否清洁不规则建筑"
+        ]
+      },
+      {
+        "top_ratio": 0.445,
+        "left_ratio": 0.032,
+        "width_ratio": 0.942,
+        "height_ratio": 0.095,
+        "name": "表格 2",
+        "table_idx": 1,
+        "rows": 1,
+        "cols": 7,
+        "header": [
+          "Clean Angel 高空外墙清洁无人机",
+          "18888",
+          "4.0",
+          "28",
+          "500",
+          "2",
+          "是"
+        ]
+      }
+    ]
+  },
+  {
+    "slide_idx": 6,
+    "slots": [
+      {
+        "top_ratio": 0.255,
+        "left_ratio": 0.245,
+        "width_ratio": 0.288,
+        "height_ratio": 0.193,
+        "name": "文本框 12",
+        "text": "感谢审阅"
+      }
+    ],
+    "image_slots": [
+      {
+        "top_ratio": 0.0,
+        "left_ratio": 0.0,
+        "width_ratio": 1.0,
+        "height_ratio": 1.0,
+        "name": "图片 2",
+        "image_idx": 0
+      },
+      {
+        "top_ratio": 0.085,
+        "left_ratio": 0.449,
+        "width_ratio": 0.102,
+        "height_ratio": 0.191,
+        "name": "图片 14",
+        "image_idx": 1
+      }
+    ],
+    "table_slots": []
+  }
+]
