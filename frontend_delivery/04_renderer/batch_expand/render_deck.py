@@ -15,15 +15,17 @@ sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "diagram_flo
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "01_code_checks"))
 
 from autofit import fit_text_to_box
-from extra_layouts import render_section, render_2col_compare, render_4grid_matrix, render_data_evidence, render_kpi_hero
-from effects import apply_gradient_background, apply_soft_shadow, apply_glass_overlay
+from extra_layouts import (
+    add_slide_header,
+    render_2col_compare,
+    render_4grid_matrix,
+    render_data_evidence,
+    render_kpi_hero,
+    render_section,
+)
+from effects import apply_gradient_background, apply_soft_shadow, apply_glass_overlay, hex_to_rgb
 from diagram_renderer import extract_flow_steps, render_native_flowchart
 from gate_check import check_pptx_deck
-
-
-def _hex_to_rgb(hex_str: str) -> RGBColor:
-    h = hex_str.lstrip("#")
-    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
 def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_pptx: pathlib.Path) -> dict:
@@ -32,14 +34,14 @@ def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_
     prs.slide_width = Inches(tokens["layout"]["slide_w_in"])
     prs.slide_height = Inches(tokens["layout"]["slide_h_in"])
 
-    c_bg = _hex_to_rgb(tokens["colors"]["bg"])
-    c_pri = _hex_to_rgb(tokens["colors"]["primary"])
-    c_acc = _hex_to_rgb(tokens["colors"]["accent"])
-    c_txt = _hex_to_rgb(tokens["colors"]["text_dark"])
-    c_card = _hex_to_rgb(tokens["colors"]["card_bg"])
+    c_bg = hex_to_rgb(tokens["colors"]["bg"])
+    c_pri = hex_to_rgb(tokens["colors"]["primary"])
+    c_acc = hex_to_rgb(tokens["colors"]["accent"])
+    c_txt = hex_to_rgb(tokens["colors"]["text_dark"])
+    c_card = hex_to_rgb(tokens["colors"]["card_bg"])
     font_name = tokens["typography"]["font_name"]
 
-    for idx, spec in enumerate(outline_slides, start=1):
+    for spec in outline_slides:
         slide = prs.slides.add_slide(prs.slide_layouts[6])
         bg_fill = slide.background.fill
         bg_fill.solid()
@@ -67,14 +69,7 @@ def render_full_deck(tokens_path: pathlib.Path, outline_slides: list[dict], out_
         elif spec.get("layout") == "kpi_hero" or spec.get("kpis"):
             render_kpi_hero(slide, spec, tokens)
         else:
-            bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(0.45), Inches(0.12), Inches(0.65))
-            bar.fill.solid()
-            bar.fill.fore_color.rgb = c_acc
-            bar.line.fill.background()
-
-            tbox = slide.shapes.add_textbox(Inches(1.0), Inches(0.42), Inches(11.5), Inches(0.8))
-            fit_text_to_box(tbox.text_frame, spec["title"], 11.5, 0.8, font_name,
-                            tokens["typography"]["title_pt"], min_pt=20, bold=True, color_rgb=c_pri)
+            add_slide_header(slide, spec["title"], c_pri, c_acc, font_name, tokens["typography"]["title_pt"])
 
             cards = spec.get("cards", [])
             if cards:
