@@ -2,6 +2,7 @@
 import pathlib
 import sys
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
@@ -92,6 +93,56 @@ def _replace_text_preserve_style(tf, new_text: str, width_shrink_ratio: float = 
             p.text = line_val
 
 
+def _update_chart_xml_fallback(chart, c_spec: dict):
+    """Update chart series/categories directly in chartSpace XML when externalData link prevents replace_data."""
+    cs = chart._chartSpace
+    ext = cs.find(qn("c:externalData"))
+    if ext is not None:
+        cs.remove(ext)
+
+    cats = [str(x) for x in c_spec["categories"]]
+    series_list = c_spec["series"]
+    ser_nodes = cs.findall(".//" + qn("c:ser"))
+    for si, ser in enumerate(ser_nodes):
+        if si >= len(series_list):
+            break
+        s_name, s_vals = series_list[si]
+        # Update series title
+        tx_v = ser.find(".//" + qn("c:tx") + "//" + qn("c:v"))
+        if tx_v is not None:
+            tx_v.text = str(s_name)
+        # Update categories cache
+        cat_cache = ser.find(".//" + qn("c:cat") + "//" + qn("c:strCache"))
+        if cat_cache is None:
+            cat_cache = ser.find(".//" + qn("c:cat") + "//" + qn("c:numCache"))
+        if cat_cache is not None:
+            for pt in list(cat_cache.findall(qn("c:pt"))):
+                cat_cache.remove(pt)
+            pc = cat_cache.find(qn("c:ptCount"))
+            if pc is not None:
+                pc.set("val", str(len(cats)))
+            for ci, cval in enumerate(cats):
+                pt_el = cat_cache.makeelement(qn("c:pt"), {"idx": str(ci)})
+                v_el = pt_el.makeelement(qn("c:v"))
+                v_el.text = cval
+                pt_el.append(v_el)
+                cat_cache.append(pt_el)
+        # Update numeric values cache
+        val_cache = ser.find(".//" + qn("c:val") + "//" + qn("c:numCache"))
+        if val_cache is not None:
+            for pt in list(val_cache.findall(qn("c:pt"))):
+                val_cache.remove(pt)
+            pc = val_cache.find(qn("c:ptCount"))
+            if pc is not None:
+                pc.set("val", str(len(s_vals)))
+            for vi, nval in enumerate(s_vals):
+                pt_el = val_cache.makeelement(qn("c:pt"), {"idx": str(vi)})
+                v_el = pt_el.makeelement(qn("c:v"))
+                v_el.text = str(nval)
+                pt_el.append(v_el)
+                val_cache.append(pt_el)
+
+
 def clone_and_fill_deck(
     template_pptx: pathlib.Path,
     slide_plans: list[dict],
@@ -121,16 +172,18 @@ def clone_and_fill_deck(
     for idx_1 in chosen_indices:
         sldIdLst.append(kept_by_idx[idx_1])
 
-    # Apply text, table, and image replacements per slide
+    # Apply text, table, chart, and image replacements per slide
     sw_emu, sh_emu = prs.slide_width, prs.slide_height
     replaced_count = 0
     replaced_tables = 0
+    replaced_charts = 0
     replaced_images = 0
     for slide, plan in zip(prs.slides, slide_plans):
         rep_map = plan.get("replacements", {})
         tbl_map = plan.get("table_replacements", {})
         if not tbl_map and plan.get("table_rows"):
             tbl_map = {0: plan["table_rows"]}
+        chart_map = plan.get("chart_replacements", {})
         img_map = plan.get("image_replacements", {})
         rm_img_set = set(int(x) for x in plan.get("remove_image_indices", []))
 
@@ -143,6 +196,7 @@ def clone_and_fill_deck(
 
         pic_idx = 0
         tbl_idx = 0
+        chart_idx = 0
         pics_to_remove = []
         for _, sh_obj, l, t, w, h in iter_leaf_shapes(slide.shapes):
             if rep_map and sh_obj.has_text_frame and sh_obj.text_frame.text.strip():
@@ -176,6 +230,22 @@ def clone_and_fill_deck(
                     replaced_tables += 1
                 tbl_idx += 1
 
+            if sh_obj.has_chart:
+                c_spec = chart_map.get(chart_idx, chart_map.get(str(chart_idx)))
+                if c_spec:
+                    try:
+                        cd = CategoryChartData()
+                        cd.categories = c_spec["categories"]
+                        for s_name, s_vals in c_spec["series"]:
+                            cd.add_series(s_name, s_vals)
+                        sh_obj.chart.replace_data(cd)
+                    except ValueError:
+                        _update_chart_xml_fallback(sh_obj.chart, c_spec)
+                    if c_spec.get("title") and sh_obj.chart.has_title:
+                        _replace_text_preserve_style(sh_obj.chart.chart_title.text_frame, c_spec["title"])
+                    replaced_charts += 1
+                chart_idx += 1
+
             if sh_obj.shape_type == MSO_SHAPE_TYPE.PICTURE:
                 if pic_idx in rm_img_set:
                     pics_to_remove.append(sh_obj._element)
@@ -186,6 +256,11 @@ def clone_and_fill_deck(
                         blip = sh_obj._element.find(".//" + qn("a:blip"))
                         if blip is not None:
                             blip.set(qn("r:embed"), new_rId)
+                            # Clear inherited horizontal/vertical flip so replaced images never mirror
+                            xfrm = sh_obj._element.find(".//" + qn("a:xfrm"))
+                            if xfrm is not None:
+                                xfrm.attrib.pop("flipH", None)
+                                xfrm.attrib.pop("flipV", None)
                             replaced_images += 1
                 pic_idx += 1
 
@@ -202,6 +277,7 @@ def clone_and_fill_deck(
         "slide_count": len(prs.slides),
         "replaced_slots": replaced_count,
         "replaced_tables": replaced_tables,
+        "replaced_charts": replaced_charts,
         "replaced_images": replaced_images,
         "ooxml_status": "PASS" if not ooxml_issues else "FAIL",
         "ooxml_issues": ooxml_issues,
