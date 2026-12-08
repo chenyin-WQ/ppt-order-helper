@@ -132,6 +132,7 @@ def clone_and_fill_deck(
         if not tbl_map and plan.get("table_rows"):
             tbl_map = {0: plan["table_rows"]}
         img_map = plan.get("image_replacements", {})
+        rm_img_set = set(int(x) for x in plan.get("remove_image_indices", []))
 
         # Collect foreground hero/content image boxes (exclude full-bleed backgrounds & tiny icons)
         fg_pic_boxes = []
@@ -142,6 +143,7 @@ def clone_and_fill_deck(
 
         pic_idx = 0
         tbl_idx = 0
+        pics_to_remove = []
         for _, sh_obj, l, t, w, h in iter_leaf_shapes(slide.shapes):
             if rep_map and sh_obj.has_text_frame and sh_obj.text_frame.text.strip():
                 cur = sh_obj.text_frame.text.strip()
@@ -175,7 +177,9 @@ def clone_and_fill_deck(
                 tbl_idx += 1
 
             if sh_obj.shape_type == MSO_SHAPE_TYPE.PICTURE:
-                if img_map and (pic_idx in img_map or str(pic_idx) in img_map):
+                if pic_idx in rm_img_set:
+                    pics_to_remove.append(sh_obj._element)
+                elif img_map and (pic_idx in img_map or str(pic_idx) in img_map):
                     new_img_path = pathlib.Path(img_map.get(pic_idx, img_map.get(str(pic_idx))))
                     if new_img_path.exists():
                         _, new_rId = slide.part.get_or_add_image_part(str(new_img_path))
@@ -184,6 +188,11 @@ def clone_and_fill_deck(
                             blip.set(qn("r:embed"), new_rId)
                             replaced_images += 1
                 pic_idx += 1
+
+        for el in pics_to_remove:
+            parent = el.getparent()
+            if parent is not None:
+                parent.remove(el)
 
     out_pptx.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_pptx))

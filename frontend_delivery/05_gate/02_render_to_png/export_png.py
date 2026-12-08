@@ -138,8 +138,61 @@ def _pillow_render_slide(slide, sw_emu: int, sh_emu: int, out_png: pathlib.Path)
     img.save(str(out_png), "PNG")
 
 
+def _export_via_com(pptx_path: pathlib.Path, out_dir: pathlib.Path) -> list[pathlib.Path]:
+    """Export PPTX slides to 1280x720 PNGs via PowerPoint or WPS COM on Windows."""
+    import re
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        ps_script = (
+            "$ErrorActionPreference = 'Stop'\n"
+            "$app = $null\n"
+            "foreach ($prog in @('PowerPoint.Application', 'KWPP.Application')) {\n"
+            "  try { $app = New-Object -ComObject $prog; break } catch {}\n"
+            "}\n"
+            "if (-not $app) { exit 2 }\n"
+            f"$pres = $app.Presentations.Open('{str(pptx_path)}', $true, $false, $false)\n"
+            f"$pres.Export('{tmp}', 'PNG', 1280, 720)\n"
+            "$pres.Close()\n"
+            "$app.Quit()\n"
+        )
+        proc = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", ps_script],
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        if proc.returncode != 0:
+            return []
+        def _slide_num(p: pathlib.Path) -> int:
+            m = re.search(r"(\d+)", p.stem)
+            return int(m.group(1)) if m else 0
+
+        raw_pngs = sorted(
+            [p for p in pathlib.Path(tmp).iterdir() if p.is_file() and p.suffix.lower() == ".png"],
+            key=_slide_num,
+        )
+        if not raw_pngs:
+            return []
+        pngs = []
+        for idx, src in enumerate(raw_pngs, start=1):
+            dst = out_dir / f"slide_{idx:02d}.png"
+            shutil.copy2(src, dst)
+            pngs.append(dst)
+        return pngs
+
+
 def export_pptx_to_pngs(pptx_path: pathlib.Path, out_dir: pathlib.Path) -> list[pathlib.Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 1. Prefer real Windows PowerPoint / WPS COM rendering for 100% visual fidelity
+    if sys.platform == "win32":
+        try:
+            com_pngs = _export_via_com(pptx_path.resolve(), out_dir.resolve())
+            if com_pngs:
+                return com_pngs
+        except Exception:
+            pass
+
+    # 2. LibreOffice headless fallback
     soffice = shutil.which("soffice")
     if soffice:
         try:
