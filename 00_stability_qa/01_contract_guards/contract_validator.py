@@ -2,7 +2,7 @@
 import json
 import pathlib
 
-ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA_PATH = ROOT / "frontend_delivery" / "03_extractors" / "schema.json"
 PROFILES_DIR = ROOT / "frontend_delivery" / "02_profiles"
 STAGING_REPORT = ROOT / "backend_kb_ops" / "01_ingestor" / "staging" / "batch_a113_report.json"
