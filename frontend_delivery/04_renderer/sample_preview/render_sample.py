@@ -9,9 +9,11 @@ from pptx.util import Inches
 
 ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "text_autofit"))
+sys.path.insert(0, str(ROOT / "frontend_delivery" / "04_renderer" / "ooxml_effects_patch"))
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "05_gate" / "02_render_to_png"))
 
 from autofit import fit_text_to_box
+from effects import apply_soft_shadow
 from export_png import export_pptx_to_pngs
 
 
@@ -110,6 +112,7 @@ def render_sample_slide(ppt_type: str, sample_spec: dict, out_dir: pathlib.Path,
         shp.fill.solid()
         shp.fill.fore_color.rgb = c_card
         shp.line.color.rgb = c_pri
+        apply_soft_shadow(shp)
 
         # Card top badge
         badge = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx + 0.25), Inches(start_y + 0.25), Inches(0.85), Inches(0.32))
