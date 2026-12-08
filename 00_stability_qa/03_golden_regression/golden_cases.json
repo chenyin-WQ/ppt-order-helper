@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "filename": "03-薪火谣.pptx",
+      "why": "曾因 GroupShape 漏读被误判为 22.4 字/页极简风",
+      "min_avg_chars_per_slide": 200.0,
+      "exact_tables": 4,
+      "exact_charts": 4
+    },
+    {
+      "filename": "09-慧瞰农域.pptx",
+      "why": "含 221 个 GroupShape 与表格图表",
+      "min_avg_chars_per_slide": 180.0,
+      "exact_tables": 3,
+      "exact_charts": 3
+    },
+    {
+      "filename": "11-畅行有方.pptx",
+      "why": "含 10 个原生图表且高覆盖底图不应误报多色撞色",
+      "min_avg_chars_per_slide": 120.0,
+      "exact_tables": 1,
+      "exact_charts": 10
+    }
+  ]
+}

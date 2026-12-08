@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*._demo_out/
+_demo_out/
+_e2e_out/
+_rep_previews/
+backend_kb_ops/01_ingestor/staging/batch_a113_report.json
+*.png
+*.pptx
+!assets/*.pptx

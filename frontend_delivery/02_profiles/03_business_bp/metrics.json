@@ -1,0 +1,56 @@
+{
+  "profile_id": "03_business_bp",
+  "display_name": "商业计划书 / 客户方案汇报",
+  "palette_60_30_10": {
+    "background_60": "#0F172A",
+    "primary_30": "#1E293B",
+    "accent_10": "#38BDF8"
+  },
+  "typography": {
+    "max_fonts": 2,
+    "recommended_fonts": [
+      "思源黑体",
+      "微软雅黑"
+    ],
+    "title_pt_min": 28,
+    "body_pt_min": 14,
+    "hierarchy_ratio_min": 2.0
+  },
+  "text_limits": {
+    "max_bullets_per_slide": 3,
+    "max_chars_per_bullet": 16,
+    "require_assertion_title": true
+  },
+  "layout_and_whitespace": {
+    "grid_system": "12-col",
+    "min_whitespace_ratio": 0.35,
+    "alignment_tolerance_px": 2
+  },
+  "image_quantification": {
+    "target_coverage_range": [
+      0.3,
+      0.5
+    ],
+    "preferred_types": [
+      "产品渲染图",
+      "市场柱状图",
+      "四象限矩阵",
+      "商业闭环图"
+    ],
+    "allow_full_bleed_text_overlay": true
+  },
+  "aesthetics_extended": {
+    "proximity": {
+      "intra_group_gap_px_max": 12,
+      "inter_group_gap_px_min": 24
+    },
+    "repetition": {
+      "require_consistent_header_pos": true,
+      "consistent_card_radius_px": 8
+    },
+    "saturation_guard": {
+      "ban_pure_primary_rgb": true,
+      "max_hsv_saturation": 0.85
+    }
+  }
+}

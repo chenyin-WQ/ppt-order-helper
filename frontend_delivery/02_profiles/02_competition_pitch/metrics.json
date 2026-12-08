@@ -1,0 +1,64 @@
+{
+  "profile_id": "02_competition_pitch",
+  "display_name": "创新创赛 / 职业规划路演",
+  "calibrated_from": "A113：创新创赛/01-主图款 (20 files, 349 slides, GroupShape+Table+Chart fixed)",
+  "substyles": {
+    "visual_immersive": {
+      "label": "视觉大图沉浸流",
+      "image_coverage_min": 0.60,
+      "examples": ["01-蒲公英教育.pptx", "02-寻迹传遗.pptx", "08-非遗在传承.pptx", "09-慧瞰农域.pptx", "11-畅行有方.pptx", "13-古籍.pptx", "17-乡村振兴.pptx"]
+    },
+    "tech_dense": {
+      "label": "卡片/图表高密度信息流",
+      "image_coverage_max": 0.59,
+      "examples": ["03-薪火谣.pptx", "04-传承的脉络.pptx", "10-高空外墙清洁无人机.pptx", "14-蓝白色医疗.pptx", "15-齿轮AI.pptx", "20-青振兴农.pptx", "23-源芯科技.pptx"]
+    }
+  },
+  "palette_60_30_10": {
+    "background_60": "#FFFFFF",
+    "primary_30": "#1E5BD8",
+    "accent_10": "#F38A1E"
+  },
+  "typography": {
+    "max_fonts": 2,
+    "recommended_fonts": ["微软雅黑", "优设标题黑"],
+    "title_pt_min": 26,
+    "body_pt_min": 14,
+    "hierarchy_ratio_min": 2.0,
+    "empirical_median_hierarchy_ratio": 2.57
+  },
+  "text_limits": {
+    "max_bullets_per_slide": 4,
+    "max_chars_per_bullet": 22,
+    "empirical_median_chars_per_slide": 162,
+    "require_assertion_title": true
+  },
+  "layout_and_whitespace": {
+    "grid_system": "thirds-and-cards",
+    "min_fg_whitespace_ratio": 0.15,
+    "empirical_median_fg_whitespace_ratio": 0.193,
+    "alignment_tolerance_px": 2
+  },
+  "image_quantification": {
+    "target_coverage_range": [0.27, 0.95],
+    "empirical_median_coverage": 0.718,
+    "preferred_types": ["3D渲染图", "现场实拍图", "对比图表", "时间轴图标"],
+    "allow_full_bleed_text_overlay": true,
+    "require_dark_or_overlay_for_text_overlap": true
+  },
+  "aesthetics_extended": {
+    "proximity": {
+      "intra_group_gap_px_max": 12,
+      "inter_group_gap_px_min": 24
+    },
+    "repetition": {
+      "require_consistent_header_pos": true,
+      "consistent_card_radius_px": 8
+    },
+    "saturation_guard": {
+      "allow_single_accent_high_sat": true,
+      "max_high_sat_hues_per_slide": 1,
+      "hsv_sat_threshold": 0.90
+    }
+  }
+}

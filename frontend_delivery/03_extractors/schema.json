@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1",
+  "description": "PPT 单页全量拆解标准交接格式（含几何、文字、审美秩序与图片量化）",
+  "required_slide_fields": [
+    "slide_index",
+    "ppt_type",
+    "slide_role",
+    "composition_archetype",
+    "geometry_and_text",
+    "aesthetics_and_color",
+    "image_and_visual"
+  ],
+  "geometry_and_text_fields": [
+    "grid_alignment_error_px",
+    "fg_whitespace_ratio",
+    "title_pt",
+    "body_pt",
+    "hierarchy_ratio",
+    "tables_count",
+    "charts_count",
+    "bullets_count",
+    "max_chars_per_bullet",
+    "is_assertion_title"
+  ],
+  "aesthetics_and_color_fields": [
+    "intra_group_gap_px",
+    "inter_group_gap_px",
+    "proximity_ratio",
+    "header_pos_consistent",
+    "card_radius_consistent",
+    "color_ratio_60_30_10",
+    "max_hsv_saturation",
+    "has_pure_primary_color"
+  ],
+  "image_slot_fields": [
+    "slot_id",
+    "role",
+    "coverage_ratio",
+    "aspect_ratio",
+    "crop_shape",
+    "text_overlap",
+    "avg_luminance",
+    "is_cutout_or_solid_bg",
+    "subject_focus"
+  ]
+}

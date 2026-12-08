@@ -1,0 +1,56 @@
+{
+  "profile_id": "01_engineering_defense",
+  "display_name": "工科答辩 / 科研汇报",
+  "palette_60_30_10": {
+    "background_60": "#F5F7FA",
+    "primary_30": "#0F2744",
+    "accent_10": "#F97316"
+  },
+  "typography": {
+    "max_fonts": 2,
+    "recommended_fonts": [
+      "微软雅黑",
+      "思源黑体"
+    ],
+    "title_pt_min": 24,
+    "body_pt_min": 14,
+    "hierarchy_ratio_min": 1.6
+  },
+  "text_limits": {
+    "max_bullets_per_slide": 4,
+    "max_chars_per_bullet": 20,
+    "require_assertion_title": true
+  },
+  "layout_and_whitespace": {
+    "grid_system": "12-col",
+    "min_whitespace_ratio": 0.3,
+    "alignment_tolerance_px": 2
+  },
+  "image_quantification": {
+    "target_coverage_range": [
+      0.25,
+      0.5
+    ],
+    "preferred_types": [
+      "实拍图",
+      "仿真云图",
+      "3D结构图",
+      "实测曲线图"
+    ],
+    "allow_full_bleed_text_overlay": false
+  },
+  "aesthetics_extended": {
+    "proximity": {
+      "intra_group_gap_px_max": 12,
+      "inter_group_gap_px_min": 24
+    },
+    "repetition": {
+      "require_consistent_header_pos": true,
+      "consistent_card_radius_px": 8
+    },
+    "saturation_guard": {
+      "ban_pure_primary_rgb": true,
+      "max_hsv_saturation": 0.85
+    }
+  }
+}
