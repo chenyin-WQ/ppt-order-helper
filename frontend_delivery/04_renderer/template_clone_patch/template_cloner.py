@@ -4,7 +4,7 @@ import sys
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.oxml.ns import qn
-from pptx.util import Pt
+from pptx.util import Inches, Pt
 
 ROOT = pathlib.Path(r"d:\ppt制作\.agents\skills\ppt-order-helper")
 sys.path.insert(0, str(ROOT / "frontend_delivery" / "03_extractors"))
@@ -61,19 +61,21 @@ def inspect_template_slots(template_pptx: pathlib.Path, slide_indices: list[int]
     return result
 
 
-def _replace_text_preserve_style(tf, new_text: str):
+def _replace_text_preserve_style(tf, new_text: str, width_shrink_ratio: float = 1.0):
     """Replace text_frame content in-place at the run level, preserving original template styling."""
     orig_len = max(1, len(tf.text.strip()))
+    tf.word_wrap = True
     new_lines = new_text.split("\n")
     paras = list(tf.paragraphs)
     if not paras:
         tf.text = new_text
         return
 
-    # Scale font slightly only if new text is notably longer than original placeholder
+    # Scale font if new text is longer than original placeholder or box width was clamped
     scale = 1.0
-    if len(new_text) > orig_len * 1.25:
-        scale = max(0.72, (orig_len * 1.15 / max(1, len(new_text))) ** 0.5)
+    eff_len = len(new_text) / max(0.35, width_shrink_ratio)
+    if eff_len > orig_len * 1.15:
+        scale = max(0.62, (orig_len * 1.1 / max(1, eff_len)) ** 0.5)
 
     for pi, p in enumerate(paras):
         line_val = new_lines[pi] if pi < len(new_lines) else ""
@@ -120,6 +122,7 @@ def clone_and_fill_deck(
         sldIdLst.append(kept_by_idx[idx_1])
 
     # Apply text, table, and image replacements per slide
+    sw_emu, sh_emu = prs.slide_width, prs.slide_height
     replaced_count = 0
     replaced_tables = 0
     replaced_images = 0
@@ -130,14 +133,30 @@ def clone_and_fill_deck(
             tbl_map = {0: plan["table_rows"]}
         img_map = plan.get("image_replacements", {})
 
+        # Collect foreground hero/content image boxes (exclude full-bleed backgrounds & tiny icons)
+        fg_pic_boxes = []
+        for _, sh_obj, l, t, w, h in iter_leaf_shapes(slide.shapes):
+            if sh_obj.shape_type == MSO_SHAPE_TYPE.PICTURE:
+                if w < sw_emu * 0.82 and w > sw_emu * 0.14 and h > sh_emu * 0.14:
+                    fg_pic_boxes.append((l, t, l + w, t + h))
+
         pic_idx = 0
         tbl_idx = 0
-        for _, sh_obj, _, _, _, _ in iter_leaf_shapes(slide.shapes):
+        for _, sh_obj, l, t, w, h in iter_leaf_shapes(slide.shapes):
             if rep_map and sh_obj.has_text_frame and sh_obj.text_frame.text.strip():
                 cur = sh_obj.text_frame.text.strip()
                 for key, new_val in rep_map.items():
                     if key == cur or key in cur:
-                        _replace_text_preserve_style(sh_obj.text_frame, new_val)
+                        width_shrink = 1.0
+                        # Clamp textbox right edge if a foreground image sits to its right and overlaps vertically
+                        for pl, pt_, pr, pb in fg_pic_boxes:
+                            v_overlap = min(t + h, pb) - max(t, pt_)
+                            if v_overlap > min(h, pb - pt_) * 0.25 and l < pl < l + w:
+                                safe_w = max(Inches(1.8), pl - l - Inches(0.18))
+                                if safe_w < w:
+                                    width_shrink = safe_w / max(1, w)
+                                    sh_obj.width = int(safe_w)
+                        _replace_text_preserve_style(sh_obj.text_frame, new_val, width_shrink_ratio=width_shrink)
                         replaced_count += 1
                         break
 

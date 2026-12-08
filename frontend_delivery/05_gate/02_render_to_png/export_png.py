@@ -116,8 +116,21 @@ def _pillow_render_slide(slide, sw_emu: int, sh_emu: int, out_png: pathlib.Path)
                         pass
                     break
                 font = _find_font(pt)
-                draw.text((x0 + 8, cy), txt[:48], fill=color, font=font)
-                cy += int(pt * 1.4)
+                max_w = max(40, (x1 - x0) - 16)
+                line_buf = ""
+                for ch in txt:
+                    if draw.textlength(line_buf + ch, font=font) <= max_w:
+                        line_buf += ch
+                    else:
+                        if line_buf:
+                            draw.text((x0 + 8, cy), line_buf, fill=color, font=font)
+                            cy += int(pt * 1.35)
+                        line_buf = ch
+                        if cy > y1 - 8:
+                            break
+                if line_buf and cy <= y1 - 8:
+                    draw.text((x0 + 8, cy), line_buf, fill=color, font=font)
+                    cy += int(pt * 1.35)
                 if cy > y1 - 8:
                     break
 
